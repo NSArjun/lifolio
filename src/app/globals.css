@@ -207,3 +207,8 @@ html[data-anim="off"] .sticker-peel { animation-duration: 1ms; }
   .tape-unroll, .sticker-stick { animation: none; }
   .sticker-peel { animation-duration: 1ms; }
 }
+
+/* Charm Box: a single happy jiggle when you tap an earned charm. */
+@keyframes charm-jiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.06); } 60% { transform: rotate(8deg); } }
+.charm-jiggle { animation: charm-jiggle 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-anim="off"] .charm-jiggle { animation: none; }
