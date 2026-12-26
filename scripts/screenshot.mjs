@@ -1,4 +1,5 @@
-// Usage: node scripts/screenshot.mjs <baseUrl> <outDir> [--demo] [--dark] [--mobile] route1 route2 ...
+// Usage: node scripts/screenshot.mjs <baseUrl> <outDir> [--demo] [--dark] [--mobile] [--fold] [--motion] [--morning] [--no-eggs] route1 ...
+// --morning pins the clock to 10:30 today; --no-eggs turns hidden surprises off; --no-toasts hides toasts.
 // Captures full-page screenshots with system Chrome (playwright-core).
 import { chromium } from "playwright-core";
 import fs from "node:fs";
@@ -18,6 +19,11 @@ const ctx = await browser.newContext({
   reducedMotion: flags.has("--motion") ? "no-preference" : "reduce",
 });
 const page = await ctx.newPage();
+if (flags.has("--morning")) {
+  const d = new Date();
+  d.setHours(10, 30, 0, 0);
+  await page.clock.install({ time: d });
+}
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -26,16 +32,19 @@ if (flags.has("--demo")) {
   await page.goto(`${base}/onboarding`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Load demo data" }).click();
   await page.waitForURL(`${base}/`);
-  if (flags.has("--dark")) {
-    await page.evaluate(() => {
+  const dark = flags.has("--dark"), noEggs = flags.has("--no-eggs");
+  if (dark || noEggs) {
+    await page.evaluate(([dark, noEggs]) => {
       const raw = JSON.parse(localStorage.getItem("lifolio-store"));
-      raw.state.settings.theme = "dark";
+      if (dark) raw.state.settings.theme = "dark";
+      if (noEggs) raw.state.settings.easterEggs = false;
       localStorage.setItem("lifolio-store", JSON.stringify(raw));
-    });
+    }, [dark, noEggs]);
   }
 }
 for (const r of routes) {
   await page.goto(`${base}${r}`, { waitUntil: "networkidle" });
+  if (flags.has("--no-toasts")) await page.addStyleTag({ content: "[data-toaster]{display:none!important}" });
   await page.waitForTimeout(900);
   const name = (r === "/" ? "home" : r.replace(/^\//, "").replace(/\//g, "-")) + (mobile ? "-mobile" : "") + (flags.has("--dark") ? "-dark" : "");
   await page.screenshot({ path: path.join(outDir, `${name}.png`), fullPage: !flags.has("--fold") });
