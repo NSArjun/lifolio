@@ -12,3 +12,8 @@ export function overallGoalProgress(goals: Goal[]): number | null {
 }
 
 export const isGoalComplete = (g: Goal) => g.steps.length > 0 && g.steps.every((s) => s.done);
+
+/** Every goal step pinned to `month` (0–11), with its goal. */
+export function getStepsForMonth(goals: Goal[], month: number) {
+  return goals.flatMap((g) => g.steps.filter((s) => s.month === month).map((step) => ({ goal: g, step })));
+}

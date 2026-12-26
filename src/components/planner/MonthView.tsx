@@ -5,17 +5,20 @@ import { useState } from "react";
 import type { ISODate, Task } from "@/lib/types";
 import { useStore } from "@/store";
 import { formatTime, fromISO, orderedWeekdays, toISO, WEEKDAY_SHORT } from "@/lib/date";
-import { getDayLabels, getTasksForDate, isTaskDone } from "@/lib/selectors";
+import { getDayLabels, getStepsForMonth, getTasksForDate, isTaskDone } from "@/lib/selectors";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { BG } from "@/lib/theme/colors";
 
 const MAX = 3;
 
 /** Calendar grid: chips per day, today circled, "+n more" popover, click a date for Day view. */
 export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODate; today: ISODate; onOpen: (t: Task) => void; onOpenDay: (d: ISODate) => void }) {
-  const { weekStartsOn, timeFormat, holidayRegion } = useStore((s) => s.settings);
+  const { weekStartsOn, timeFormat, holidayRegion, focusYear } = useStore((s) => s.settings);
   const tasks = useStore((s) => s.tasks);
   const categories = useStore((s) => s.categories);
   const special = useStore((s) => s.specialDates);
+  const goals = useStore((s) => s.goals);
+  const toggleStep = useStore((s) => s.toggleStep);
   const [more, setMore] = useState<ISODate | null>(null);
   const a = fromISO(anchor);
   const month = a.getMonth();
@@ -32,7 +35,21 @@ export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODat
     </button>
   );
 
+  const steps = fromISO(anchor).getFullYear() === focusYear ? getStepsForMonth(goals, month) : [];
+
   return (
+    <>
+    {steps.length > 0 && (
+      <section className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-line bg-butter/30 px-4 py-2.5" aria-label="Goal steps this month">
+        <span className="mr-1 text-xs font-bold uppercase tracking-wider">Goal steps this month</span>
+        {steps.map(({ goal, step }) => (
+          <span key={step.id} className={clsx("flex items-center gap-1.5 rounded-full border-2 border-line py-0.5 pl-1 pr-2.5 text-xs font-bold on-pastel", BG[goal.color])}>
+            <Checkbox checked={step.done} onChange={() => toggleStep(goal.id, step.id)} color={goal.color} label={step.text} size={16} />
+            <span className={clsx(step.done && "line-through opacity-60")}>{step.text}</span>
+          </span>
+        ))}
+      </section>
+    )}
     <div className="rounded-card border-2 border-line bg-card shadow-hard print-full">
       <div className="grid grid-cols-7 rounded-t-[20px] border-b-2 border-line bg-sky/40">
         {orderedWeekdays(weekStartsOn).map((w) => <span key={w} className="py-2 text-center text-xs font-bold uppercase tracking-wider">{WEEKDAY_SHORT[w]}</span>)}
@@ -74,5 +91,6 @@ export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODat
         })}
       </div>
     </div>
+    </>
   );
 }

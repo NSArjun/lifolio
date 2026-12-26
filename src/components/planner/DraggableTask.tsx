@@ -35,7 +35,7 @@ export function DraggableTask({ task, date, onOpen }: { task: Task; date: ISODat
           <Checkbox size={18} checked={done} color={cat?.color ?? "mint"} onChange={() => toggle(task.id, date ?? "")} label={`Mark “${task.title}” ${done ? "not done" : "done"}`} />
         </span>
         <span className={clsx("mt-1.5 h-2 w-2 shrink-0 rounded-full border-[1.5px] border-line", cat ? BG[cat.color] : "bg-paper")} aria-hidden />
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => onOpen(task)} className={clsx("min-w-0 flex-1 text-left text-sm font-medium leading-snug", done && "text-muted line-through")}>
+        <button type="button" onClick={() => onOpen(task)} className={clsx("min-w-0 flex-1 text-left text-sm font-medium leading-snug", done && "text-muted line-through")}>
           {task.title}
           {task.time && <span className="ml-1 whitespace-nowrap text-[11px] font-bold text-muted">{formatTime(task.time, fmt)}</span>}
         </button>
