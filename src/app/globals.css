@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Design tokens (RGB triplets so Tailwind alpha works) ---------- */
+:root {
+  --cream: 251 245 230;      /* #FBF5E6 */
+  --ink: 26 26 26;           /* #1A1A1A */
+  --onpastel: 26 26 26;
+  --line: 26 26 26;
+  --shadow: 26 26 26;
+  --paper: 255 253 247;      /* #FFFDF7 */
+  --card: 255 253 247;
+  --muted: 92 86 76;
+  --rail: 26 26 26;
+  --onrail: 251 245 230;
+  --dot: 26 26 26;
+  --dot-alpha: 0.09;
+
+  /* Pastel Pop (default) */
+  --butter: 247 216 107;     --butter-deep: 239 201 76;
+  --bubblegum: 244 166 200;  --bubblegum-deep: 238 141 184;
+  --sky: 157 190 235;        --sky-deep: 127 168 227;
+  --sage: 168 185 122;       --sage-deep: 143 162 94;
+  --coral: 245 154 124;      --coral-deep: 239 132 102;
+  --mint: 124 203 176;       --mint-deep: 98 184 155;
+  --accent: var(--bubblegum);
+
+  --font-scale: 1;
+}
+
+/* Other palettes + dark-mode desaturation are applied at runtime from src/lib/theme/palettes.ts */
+
+.dark {
+  --cream: 22 21 20;         /* #161514 */
+  --card: 35 34 32;          /* #232220 */
+  --paper: 43 41 38;
+  --ink: 251 245 230;
+  --line: 251 245 230;
+  --shadow: 251 245 230;
+  --muted: 190 182 166;
+  --rail: 35 34 32;
+  --onrail: 251 245 230;
+  --dot: 251 245 230;
+  --dot-alpha: 0.06;
+}
+
+html { font-size: calc(16px * var(--font-scale)); }
+html[data-font="s"] { --font-scale: 0.9375; }
+html[data-font="l"] { --font-scale: 1.0625; }
+
+body {
+  background-color: rgb(var(--cream));
+  background-image: radial-gradient(rgb(var(--dot) / var(--dot-alpha)) 1.2px, transparent 1.3px);
+  background-size: 16px 16px;
+  color: rgb(var(--ink));
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ---------- Focus: visible 2px offset ring everywhere ---------- */
+:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.focus-mint:focus-visible { outline-color: rgb(var(--mint-deep)); }
+
+/* ---------- Reusable surfaces ---------- */
+@layer components {
+  .surface {
+    @apply rounded-card border-2 border-line bg-card shadow-hard;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-line px-3 py-1 text-sm font-medium;
+  }
+  .text-hand { font-family: var(--font-hand), cursive; }
+  .input {
+    @apply w-full rounded-xl border-2 border-line bg-paper px-3 py-2 text-ink placeholder:text-muted/70;
+  }
+  .input:focus { outline: none; box-shadow: 2px 2px 0 rgb(var(--shadow)); }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-muted; }
+}
+
+/* Pastel fills always use dark text for contrast */
+.on-pastel { color: rgb(var(--onpastel)); }
+
+/* ---------- Paper textures (pure CSS) ---------- */
+.paper-lined {
+  background-color: rgb(var(--paper));
+  background-image:
+    linear-gradient(90deg, transparent 54px, rgb(var(--coral) / 0.55) 54px, rgb(var(--coral) / 0.55) 56px, transparent 56px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgb(var(--sky-deep) / 0.35) 31px, rgb(var(--sky-deep) / 0.35) 32px);
+  background-position: 0 0, 0 14px;
+}
+.paper-dotted {
+  background-color: rgb(var(--paper));
+  background-image: radial-gradient(rgb(var(--ink) / 0.18) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* ---------- Tiptap ---------- */
+.journal-prose { line-height: 32px; font-size: 1.05rem; }
+.journal-prose p { margin: 0; min-height: 32px; }
+.journal-prose ul, .journal-prose ol { padding-left: 1.4rem; margin: 0; }
+.journal-prose ul { list-style: disc; }
+.journal-prose ol { list-style: decimal; }
+.journal-prose h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; line-height: 32px; }
+.journal-prose ul[data-type="taskList"] { list-style: none; padding-left: 0.2rem; }
+.journal-prose ul[data-type="taskList"] li { display: flex; gap: 0.5rem; align-items: flex-start; }
+.journal-prose ul[data-type="taskList"] li > label { margin-top: 2px; }
+.journal-prose ul[data-type="taskList"] input { width: 16px; height: 16px; accent-color: rgb(var(--sage-deep)); }
+.journal-prose mark { border-radius: 4px; padding: 0 2px; color: rgb(var(--onpastel)); }
+.journal-prose .is-editor-empty:first-child::before {
+  content: attr(data-placeholder); color: rgb(var(--muted) / 0.7); float: left; height: 0; pointer-events: none;
+}
+.ProseMirror:focus { outline: none; }
+
+/* ---------- Scrollbars ---------- */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ---------- Edit-layout wiggle (CSS, scaled by animation level via data attr) ---------- */
+@keyframes wiggle { 0%,100% { transform: rotate(-0.4deg); } 50% { transform: rotate(0.4deg); } }
+html[data-anim="full"] .wiggle { animation: wiggle 0.5s ease-in-out infinite; }
+html[data-anim="subtle"] .wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+}
+
+/* ---------- Print ---------- */
+@media print {
+  @page { margin: 12mm; }
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  .print-full { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+  .surface { box-shadow: none !important; break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

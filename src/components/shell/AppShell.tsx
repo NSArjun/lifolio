@@ -1,0 +1,58 @@
+"use client";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { useStore } from "@/store";
+import { useHydrated } from "@/lib/hooks/useHydrated";
+import { Toaster } from "@/components/ui/Toaster";
+import { ThemeApplier } from "./ThemeApplier";
+import { Rail } from "./Rail";
+import { BottomBar } from "./BottomBar";
+import { MoreSheet } from "./MoreSheet";
+import { Splash } from "./Splash";
+import { GlobalLayer } from "./GlobalLayer";
+
+const BARE_ROUTES = ["/onboarding", "/offline"];
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const hydrated = useHydrated();
+  const onboarded = useStore((s) => s.profile.onboarded);
+  const pathname = usePathname();
+  const router = useRouter();
+  const bare = BARE_ROUTES.includes(pathname);
+
+  useEffect(() => {
+    if (hydrated && !onboarded && !bare) router.replace("/onboarding");
+  }, [hydrated, onboarded, bare, router]);
+
+  if (!hydrated || (!onboarded && !bare)) {
+    return (
+      <>
+        <ThemeApplier />
+        <Splash />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ThemeApplier />
+      {bare ? (
+        <main id="main">{children}</main>
+      ) : (
+        <>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:border-2 focus:border-line focus:bg-paper focus:px-4 focus:py-2 focus:font-bold">
+            Skip to content
+          </a>
+          <Rail />
+          <main id="main" className="print-full mx-auto w-full max-w-[1480px] px-4 pb-32 pt-6 md:pb-12 md:pl-[124px] md:pr-8 md:pt-8">
+            {children}
+          </main>
+          <BottomBar />
+          <MoreSheet />
+          <GlobalLayer />
+        </>
+      )}
+      <Toaster />
+    </>
+  );
+}

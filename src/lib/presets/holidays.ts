@@ -1,0 +1,119 @@
+import { addDays, format, getDay, lastDayOfMonth, setDate } from "date-fns";
+import type { ColorKey } from "@/lib/types";
+
+type Rule =
+  | { kind: "fixed"; md: string; label: string }
+  | { kind: "nth"; month: number; weekday: number; n: number; label: string } // n = -1 → last
+  | { kind: "easter"; offset: number; label: string };
+
+export interface HolidayRegion { id: string; name: string; rules: Rule[] }
+
+export const HOLIDAY_REGIONS: HolidayRegion[] = [
+  { id: "none", name: "No holidays", rules: [] },
+  {
+    id: "us", name: "United States", rules: [
+      { kind: "fixed", md: "01-01", label: "New Year's Day" },
+      { kind: "nth", month: 0, weekday: 1, n: 3, label: "Martin Luther King Jr. Day" },
+      { kind: "fixed", md: "02-14", label: "Valentine's Day" },
+      { kind: "nth", month: 1, weekday: 1, n: 3, label: "Presidents' Day" },
+      { kind: "easter", offset: 0, label: "Easter" },
+      { kind: "nth", month: 4, weekday: 0, n: 2, label: "Mother's Day" },
+      { kind: "nth", month: 4, weekday: 1, n: -1, label: "Memorial Day" },
+      { kind: "nth", month: 5, weekday: 0, n: 3, label: "Father's Day" },
+      { kind: "fixed", md: "06-19", label: "Juneteenth" },
+      { kind: "fixed", md: "07-04", label: "Independence Day" },
+      { kind: "nth", month: 8, weekday: 1, n: 1, label: "Labor Day" },
+      { kind: "fixed", md: "10-31", label: "Halloween" },
+      { kind: "fixed", md: "11-11", label: "Veterans Day" },
+      { kind: "nth", month: 10, weekday: 4, n: 4, label: "Thanksgiving" },
+      { kind: "fixed", md: "12-25", label: "Christmas Day" },
+      { kind: "fixed", md: "12-31", label: "New Year's Eve" },
+    ],
+  },
+  {
+    id: "uk", name: "United Kingdom", rules: [
+      { kind: "fixed", md: "01-01", label: "New Year's Day" },
+      { kind: "easter", offset: -2, label: "Good Friday" },
+      { kind: "easter", offset: 1, label: "Easter Monday" },
+      { kind: "nth", month: 4, weekday: 1, n: 1, label: "Early May bank holiday" },
+      { kind: "nth", month: 4, weekday: 1, n: -1, label: "Spring bank holiday" },
+      { kind: "nth", month: 7, weekday: 1, n: -1, label: "Summer bank holiday" },
+      { kind: "fixed", md: "11-05", label: "Bonfire Night" },
+      { kind: "fixed", md: "12-25", label: "Christmas Day" },
+      { kind: "fixed", md: "12-26", label: "Boxing Day" },
+    ],
+  },
+  {
+    id: "in", name: "India (fixed-date)", rules: [
+      { kind: "fixed", md: "01-01", label: "New Year's Day" },
+      { kind: "fixed", md: "01-26", label: "Republic Day" },
+      { kind: "fixed", md: "08-15", label: "Independence Day" },
+      { kind: "fixed", md: "10-02", label: "Gandhi Jayanti" },
+      { kind: "fixed", md: "12-25", label: "Christmas" },
+    ],
+  },
+  {
+    id: "ca", name: "Canada", rules: [
+      { kind: "fixed", md: "01-01", label: "New Year's Day" },
+      { kind: "easter", offset: -2, label: "Good Friday" },
+      { kind: "fixed", md: "07-01", label: "Canada Day" },
+      { kind: "nth", month: 8, weekday: 1, n: 1, label: "Labour Day" },
+      { kind: "nth", month: 9, weekday: 1, n: 2, label: "Thanksgiving" },
+      { kind: "fixed", md: "11-11", label: "Remembrance Day" },
+      { kind: "fixed", md: "12-25", label: "Christmas Day" },
+      { kind: "fixed", md: "12-26", label: "Boxing Day" },
+    ],
+  },
+  {
+    id: "au", name: "Australia", rules: [
+      { kind: "fixed", md: "01-01", label: "New Year's Day" },
+      { kind: "fixed", md: "01-26", label: "Australia Day" },
+      { kind: "easter", offset: -2, label: "Good Friday" },
+      { kind: "easter", offset: 1, label: "Easter Monday" },
+      { kind: "fixed", md: "04-25", label: "Anzac Day" },
+      { kind: "fixed", md: "12-25", label: "Christmas Day" },
+      { kind: "fixed", md: "12-26", label: "Boxing Day" },
+    ],
+  },
+];
+
+/** Anonymous Gregorian computus. */
+export function easterSunday(year: number): Date {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month, day);
+}
+
+function nthWeekday(year: number, month: number, weekday: number, n: number): Date {
+  if (n === -1) {
+    let d = lastDayOfMonth(new Date(year, month, 1));
+    while (getDay(d) !== weekday) d = addDays(d, -1);
+    return d;
+  }
+  let d = new Date(year, month, 1);
+  while (getDay(d) !== weekday) d = addDays(d, 1);
+  return addDays(d, 7 * (n - 1));
+}
+
+export interface ResolvedHoliday { date: string; label: string; color: ColorKey }
+
+export function holidaysFor(regionId: string, year: number): ResolvedHoliday[] {
+  const region = HOLIDAY_REGIONS.find((r) => r.id === regionId);
+  if (!region) return [];
+  return region.rules
+    .map((r) => {
+      let d: Date;
+      if (r.kind === "fixed") {
+        const [m, day] = r.md.split("-").map(Number);
+        d = setDate(new Date(year, m - 1, 1), day);
+      } else if (r.kind === "nth") d = nthWeekday(year, r.month, r.weekday, r.n);
+      else d = addDays(easterSunday(year), r.offset);
+      return { date: format(d, "yyyy-MM-dd"), label: r.label, color: "butter" as ColorKey };
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
