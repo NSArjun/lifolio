@@ -6,3 +6,4 @@ export * from "./quotes";
 export * from "./goals";
 export * from "./charms";
 export * from "./dates";
+export * from "./pixels";
