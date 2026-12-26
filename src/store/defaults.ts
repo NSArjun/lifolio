@@ -49,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timelineEnd: 22,
   focusYear: 2027,
   easterEggs: true,
+  journalPaper: "lined",
   heroChips: ["tasks", "habits", "trackers", "mood", "streak", "goals", "dayOfYear"],
   statChips: ["tasks", "habits", "trackers"],
   quoteSources: ["lifolio", "classic", "mine"],

@@ -61,6 +61,7 @@ export interface Settings {
   quoteSources: QuoteSource[];
   quoteRotationSec: number;
   holidayRegion: string; // id from presets/holidays or "none"
+  journalPaper: "lined" | "dotted" | "plain";
   layout: Record<Breakpoint, LayoutItem[]>;
 }
 

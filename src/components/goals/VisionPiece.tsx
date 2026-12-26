@@ -1,11 +1,11 @@
 "use client";
 import clsx from "clsx";
 import { ArrowUpToLine, Minus, Plus, RotateCw, Trash2 } from "lucide-react";
-import { useRef, useState, type PointerEvent as RPE } from "react";
 import type { VisionItem } from "@/lib/types";
 import { useStore } from "@/store";
 import { toastDeleted } from "@/store/ui";
 import { useImageURL } from "@/lib/images";
+import { useFreeTransform } from "@/lib/hooks/useFreeTransform";
 import { BG } from "@/lib/theme/colors";
 import { CharmArt } from "@/components/art/CharmArt";
 import { TapeStrip } from "@/components/art/TapeStrip";
@@ -36,45 +36,12 @@ const tool = "grid h-8 w-8 place-items-center rounded-full border-2 border-line 
 export function VisionPiece({ item, board, selected, onSelect }: { item: VisionItem; board: React.RefObject<HTMLDivElement>; selected: boolean; onSelect: (id: string | null) => void }) {
   const { updateVisionItem, deleteVisionItem } = useStore.getState();
   const maxZ = useStore((s) => s.vision.reduce((m, v) => Math.max(m, v.z), 0));
-  const [live, setLive] = useState<{ x: number; y: number; rotation: number } | null>(null);
-  const el = useRef<HTMLDivElement>(null);
-  const mode = useRef<"move" | "rotate" | null>(null);
-  const start = useRef({ px: 0, py: 0, x: 0, y: 0, angle: 0, rotation: 0 });
-  const cur = live ?? item;
-
-  const center = () => {
-    const r = el.current!.getBoundingClientRect();
-    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
-  };
-  const begin = (e: RPE, m: "move" | "rotate") => {
-    e.stopPropagation();
-    (e.target as Element).setPointerCapture(e.pointerId);
-    mode.current = m;
-    onSelect(item.id);
-    const { cx, cy } = center();
-    start.current = { px: e.clientX, py: e.clientY, x: item.x, y: item.y, angle: Math.atan2(e.clientY - cy, e.clientX - cx), rotation: item.rotation };
-    setLive({ x: item.x, y: item.y, rotation: item.rotation });
-  };
-  const move = (e: RPE) => {
-    if (!mode.current || !board.current) return;
-    const b = board.current.getBoundingClientRect();
-    const s = start.current;
-    if (mode.current === "move") {
-      const x = Math.max(-5, Math.min(92, s.x + ((e.clientX - s.px) / b.width) * 100));
-      const y = Math.max(-5, Math.min(90, s.y + ((e.clientY - s.py) / b.height) * 100));
-      setLive({ x, y, rotation: s.rotation });
-    } else {
-      const { cx, cy } = center();
-      const a = Math.atan2(e.clientY - cy, e.clientX - cx);
-      setLive({ x: s.x, y: s.y, rotation: Math.round(s.rotation + ((a - s.angle) * 180) / Math.PI) });
-    }
-  };
-  const end = () => {
-    if (live) updateVisionItem(item.id, live);
-    mode.current = null;
-    setLive(null);
-  };
-  const dragging = !!live;
+  const { el, current: cur, dragging, begin, move, end } = useFreeTransform({
+    value: item, container: board, onStart: () => onSelect(item.id),
+    toUnits: (dx, dy, r) => [(dx / r.width) * 100, (dy / r.height) * 100],
+    clamp: (p) => ({ ...p, x: Math.max(-5, Math.min(92, p.x)), y: Math.max(-5, Math.min(90, p.y)) }),
+    commit: (p) => updateVisionItem(item.id, p),
+  });
 
   return (
     <div className="pointer-events-none absolute" style={{ left: `${cur.x}%`, top: `${cur.y}%`, zIndex: dragging ? 999 : item.z }}>

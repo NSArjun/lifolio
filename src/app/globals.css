@@ -187,3 +187,23 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
   .vision-piece:hover { transform: rotate(calc(var(--r) + 1.5deg)) scale(calc(var(--s) * var(--lift))); }
 }
 html[data-anim="off"] .vision-piece { transition: none; }
+
+/* Scrapbook: tape unrolls left→right, stickers peel on and off. */
+@keyframes tape-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes sticker-stick {
+  0% { transform: translateY(-18px) rotate(-14deg) scale(1.18); filter: drop-shadow(6px 10px 0 rgb(var(--shadow) / 0.35)); }
+  70% { transform: translateY(2px) rotate(2deg) scale(0.98); filter: drop-shadow(1px 2px 0 rgb(var(--shadow) / 0.3)); }
+  100% { transform: none; filter: none; }
+}
+@keyframes sticker-peel {
+  to { transform: translateY(-22px) rotate(18deg) scale(1.1); opacity: 0; }
+}
+.tape-unroll { animation: tape-unroll 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sticker-stick { animation: sticker-stick 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sticker-peel { animation: sticker-peel 260ms ease-in forwards; }
+html[data-anim="off"] .tape-unroll, html[data-anim="off"] .sticker-stick { animation: none; }
+html[data-anim="off"] .sticker-peel { animation-duration: 1ms; }
+@media (prefers-reduced-motion: reduce) {
+  .tape-unroll, .sticker-stick { animation: none; }
+  .sticker-peel { animation-duration: 1ms; }
+}
