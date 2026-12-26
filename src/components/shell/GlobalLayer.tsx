@@ -7,6 +7,7 @@ import { scheduleHabitReminders } from "@/lib/reminders";
 import { LeafConfetti } from "@/components/effects/LeafConfetti";
 import { CharmWatcher } from "@/components/effects/CharmWatcher";
 import { EggOverlays } from "@/components/effects/EggOverlays";
+import { QuickAdd } from "@/components/quickadd/QuickAdd";
 
 /** App-wide listeners and overlays (shortcuts, eggs, Quick Add, celebrations). */
 export function GlobalLayer() {
@@ -33,6 +34,7 @@ export function GlobalLayer() {
       <LeafConfetti />
       <EggOverlays />
       <CharmWatcher />
+      <QuickAdd />
     </>
   );
 }

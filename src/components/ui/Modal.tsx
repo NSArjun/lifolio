@@ -30,6 +30,7 @@ export function Modal({ open, onClose, title, children, width = "max-w-lg", vari
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => {
+      if (panel.current?.contains(document.activeElement)) return; // an autoFocus field already has it
       const el = panel.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panel.current?.querySelector<HTMLElement>(FOCUSABLE);
       el?.focus();
     }, 30);
