@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import geo from "./geometry.json";
 import { useAnimationLevel } from "@/lib/hooks/useAnimationLevel";
 import { pl } from "@/lib/motion";
+import { useMounted } from "@/lib/hooks/useMounted";
 
 export type LogoTheme = "light" | "dark";
 
@@ -22,7 +23,9 @@ const C = geo.colors;
 /** The "sprout ring" — a 75% progress ring with a sprout outgrowing its gap. */
 export function LogoMark({ size = 40, theme = "light", animate = false, container = false, className, title = "Lifolio" }: LogoMarkProps) {
   const level = useAnimationLevel();
-  const play = animate && level !== "off";
+  const mounted = useMounted();
+  // Only animate after mount so server HTML and first client render match.
+  const play = animate && mounted && level !== "off";
   const stroke = theme === "dark" && !container ? C.cream : C.ink;
   const small = size <= 24;
   const f = geo.full;
@@ -68,6 +71,7 @@ export function LogoMark({ size = 40, theme = "light", animate = false, containe
 
   return (
     <svg
+      key={play ? "anim" : "static"}
       viewBox="0 0 64 64"
       width={size}
       height={size}

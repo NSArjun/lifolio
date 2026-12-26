@@ -44,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       disabled={disabled}
-      className={clsx("group relative inline-flex shrink-0 select-none rounded-full disabled:cursor-not-allowed disabled:opacity-50", className)}
+      className={clsx("group relative inline-flex shrink-0 select-none self-center rounded-full disabled:cursor-not-allowed disabled:opacity-50", className)}
       {...rest}
     >
       {s > 0 && <span aria-hidden className="absolute inset-0 rounded-full bg-[rgb(var(--shadow))]" style={{ transform: `translate(${s}px, ${s}px)` }} />}

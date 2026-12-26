@@ -50,9 +50,9 @@ export function Switch({ checked, onChange, label, description }: { checked: boo
         className={clsx("relative h-7 w-12 shrink-0 rounded-full border-2 border-line transition-colors", checked ? "bg-mint" : "bg-paper")}
       >
         <motion.span
-          className="absolute top-0.5 h-5 w-5 rounded-full border-2 border-line bg-card"
+          className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full border-2 border-line bg-card"
           initial={false}
-          animate={{ x: checked ? 22 : 2 }}
+          animate={{ x: checked ? 18 : 0 }}
           transition={tx(level, SPRING.ui)}
         />
       </button>
