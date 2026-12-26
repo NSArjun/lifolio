@@ -35,8 +35,11 @@ export function demoTasks(today: ISODate, r: R): Task[] {
     const d = addDaysISO(today, i);
     const past = i < 0;
     const count = r.int(1, 3);
+    const used = new Set<string>();
     for (let k = 0; k < count; k++) {
       const [title, categoryId] = r.pick(UNTIMED);
+      if (used.has(title)) continue;
+      used.add(title);
       push({ title, date: d, categoryId, done: past ? r.chance(0.85) : i === 0 && k === 0 });
     }
     if (r.chance(0.55)) {
