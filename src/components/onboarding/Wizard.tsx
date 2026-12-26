@@ -7,6 +7,8 @@ import clsx from "clsx";
 import { LogoLockup } from "@/components/brand";
 import { Button } from "@/components/ui/Button";
 import { useStore } from "@/store";
+import { initialData } from "@/store/defaults";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAnimationLevel } from "@/lib/hooks/useAnimationLevel";
 import { dist, dur, EASE } from "@/lib/motion";
 import { buildDemoData } from "@/lib/demo";
@@ -26,10 +28,16 @@ const STEPS = [
   { title: "Dream a little", sub: "Set up to three goals, then pick your colours.", Cmp: StepGoals },
 ];
 
+/** Server and first client render use defaults; remount with stored values once hydrated. */
 export function Wizard() {
+  const hydrated = useHydrated();
+  return <WizardSteps key={hydrated ? "stored" : "default"} hydrated={hydrated} />;
+}
+
+function WizardSteps({ hydrated }: { hydrated: boolean }) {
   const router = useRouter();
   const level = useAnimationLevel();
-  const s = useStore.getState();
+  const s = hydrated ? useStore.getState() : initialData();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [draft, setDraft] = useState<OnboardingDraft>(() => ({

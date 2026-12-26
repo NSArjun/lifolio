@@ -30,7 +30,7 @@ export function HeatmapCard({ date, today }: { date: ISODate; today: ISODate }) 
         {Array.from({ length: lead }, (_, i) => <span key={`l${i}`} />)}
         {days.map((iso, i) => (
           <button key={iso} type="button" onClick={() => setSelected(iso === today ? null : iso)} aria-label={`${format(fromISO(iso), "MMM d")}: activity level ${Math.max(0, levels[i])} of 4`}
-            className={clsx("aspect-square rounded-[6px] border-[1.5px] text-[10px] font-bold", levels[i] < 0 ? "border-line/25 bg-transparent text-muted/60" : clsx("border-line", SHADES[levels[i]], levels[i] >= 3 ? "on-pastel" : "text-ink"), iso === today && "ring-2 ring-line ring-offset-1 ring-offset-card", iso === date && iso !== today && "outline outline-2 outline-coral-deep")}>
+            className={clsx("aspect-square rounded-[6px] border-[1.5px] text-[10px] font-bold", levels[i] < 0 ? "border-line/25 bg-transparent text-muted" : clsx("border-line", SHADES[levels[i]], levels[i] >= 3 ? "on-pastel" : "text-ink"), iso === today && "ring-2 ring-line ring-offset-1 ring-offset-card", iso === date && iso !== today && "outline outline-2 outline-coral-deep")}>
             {i + 1}
           </button>
         ))}

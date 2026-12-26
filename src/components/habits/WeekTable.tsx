@@ -66,7 +66,7 @@ export function WeekTable({ habits, today }: { habits: Habit[]; today: ISODate }
                     {due ? (
                       <HabitCircle done={v >= goal} partial={v / goal} color={h.color} label={`${h.name} on ${format(fromISO(d), "EEEE")}`} onToggle={() => toggle(h.id, d)} disabled={d > today} />
                     ) : (
-                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-ink/20" aria-label="Not scheduled" />
+                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-ink/20" role="img" aria-label="Not scheduled" />
                     )}
                   </td>
                 );

@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { addDays, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "date-fns";
+import { addDays, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from "date-fns";
 import { useState } from "react";
 import type { ISODate, Task } from "@/lib/types";
 import { useStore } from "@/store";
@@ -30,7 +30,7 @@ export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODat
 
   const chip = (t: Task, d: ISODate) => (
     <button key={t.id} type="button" onClick={(e) => { e.stopPropagation(); onOpen(t); }}
-      className={clsx("block w-full truncate rounded-md border-2 border-line px-1.5 text-left text-[11px] font-bold on-pastel", color(t), isTaskDone(t, d) && "opacity-50 line-through")}>
+      className={clsx("block w-full truncate rounded-md border-2 border-line px-1.5 text-left text-[11px] font-bold", isTaskDone(t, d) ? "border-line/40 bg-paper text-muted line-through" : clsx(color(t), "on-pastel"))}>
       {t.time && <span className="mr-1 tabular-nums">{formatTime(t.time, timeFormat)}</span>}{t.title}
     </button>
   );
@@ -60,14 +60,14 @@ export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODat
           const labels = getDayLabels(d, special, holidayRegion);
           const inMonth = fromISO(d).getMonth() === month;
           return (
-            <div key={d} role="button" tabIndex={0} onClick={() => onOpenDay(d)} onKeyDown={(e) => e.key === "Enter" && onOpenDay(d)}
-              aria-label={`Open ${d}`}
+            <div key={d} onClick={() => onOpenDay(d)}
               className={clsx("relative min-h-[6.5rem] cursor-pointer border-line/20 p-1.5 hover:bg-butter/25 md:min-h-[8rem]",
                 i % 7 !== 6 && "border-r-2", i < days.length - 7 && "border-b-2", !inMonth && "bg-paper/60 text-muted")}>
               <div className="mb-1 flex items-center gap-1">
-                <span className={clsx("grid h-7 w-7 place-items-center rounded-full text-sm font-extrabold tabular-nums", d === today && "border-2 border-line bg-butter text-onpastel shadow-hard-xs")}>
+                <button type="button" onClick={(e) => { e.stopPropagation(); onOpenDay(d); }} aria-label={`${fromISO(d).getDate()}, open ${format(fromISO(d), "EEEE MMMM d")}`}
+                  className={clsx("grid h-7 w-7 place-items-center rounded-full text-sm font-extrabold tabular-nums hover:bg-butter/60", d === today && "border-2 border-line bg-butter text-onpastel shadow-hard-xs")}>
                   {fromISO(d).getDate()}
-                </span>
+                </button>
                 {labels[0] && <span className={clsx("hidden truncate rounded-full border-2 border-line px-1.5 text-[10px] font-bold on-pastel md:inline", BG[labels[0].color])}>{labels[0].label}</span>}
               </div>
               <div className="hidden space-y-0.5 sm:block">

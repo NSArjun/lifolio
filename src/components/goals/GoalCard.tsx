@@ -27,7 +27,7 @@ export function GoalCard({ goal, index, onEdit }: { goal: Goal; index: number; o
         <header className="mb-3 flex items-start gap-4">
           <div className="min-w-0 flex-1">
             {category && <span className={clsx("mb-1.5 inline-block rounded-full border-2 border-line px-2 text-[11px] font-bold on-pastel", BG[category.color])}>{category.name}</span>}
-            <h3 className="font-display text-2xl font-extrabold leading-tight">{goal.title}</h3>
+            <h2 className="font-display text-2xl font-extrabold leading-tight">{goal.title}</h2>
             {goal.why && <p className="mt-1 text-hand text-xl leading-snug">{goal.why}</p>}
           </div>
           <ProgressRing value={p} size={76} stroke={9} color={goal.color} label={`${goal.title} progress`}>

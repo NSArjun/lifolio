@@ -24,6 +24,7 @@ function Face({ item, selected, onCaption }: { item: ScrapbookItem; selected: bo
     case "polaroid":
       return (
         <div className="w-40 border-2 border-line bg-paper p-2 pb-1 shadow-hard-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local blob: URL from IndexedDB, nothing for next/image to optimise */}
           {url ? <img src={url} alt={item.caption || "Scrapbook photo"} draggable={false} className="aspect-square w-full border-2 border-line object-cover" />
             : <div className="aspect-square w-full border-2 border-dashed border-line bg-cream" />}
           {selected ? (

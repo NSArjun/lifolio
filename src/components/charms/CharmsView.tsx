@@ -31,13 +31,12 @@ export function CharmsView() {
           return (
             <li key={c.id}>
               <button type="button" onClick={() => at && setWiggle(c.id)} onAnimationEnd={() => setWiggle(null)} disabled={!at}
-                aria-label={at ? `${c.name}, earned ${format(new Date(at), "MMMM d, yyyy")}` : `Locked charm. Hint: ${c.hint}`}
                 className={clsx("flex h-full w-full flex-col items-center rounded-card border-2 border-line p-5 text-center shadow-hard",
                   at ? TINTS[i % TINTS.length] : "border-dashed bg-card", at && "transition-transform hover:-translate-y-1")}>
                 <span className={clsx("mb-3 grid h-24 w-24 place-items-center rounded-full border-2 border-line bg-paper", !at && "border-dashed", wiggle === c.id && "charm-jiggle")}>
                   <CharmArt id={c.id} size={68} locked={!at} />
                 </span>
-                <span className="font-display text-lg font-extrabold">{at ? c.name : c.secret ? "???" : c.name}</span>
+                <span className="font-display text-lg font-extrabold">{!at && <span className="sr-only">Locked: </span>}{at || !c.secret ? c.name : "???"}</span>
                 <span className={clsx("mt-1 text-sm", at ? "font-semibold" : "font-hand text-lg leading-6 text-muted")}>
                   {at ? `Found ${format(new Date(at), "MMM d, yyyy")}` : c.hint}
                 </span>

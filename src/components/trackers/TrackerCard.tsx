@@ -29,7 +29,7 @@ export function TrackerCard({ tracker, today, onEdit }: { tracker: Tracker; toda
           <AppIcon icon={tracker.icon} size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-display text-xl font-extrabold">{tracker.name}</h3>
+          <h2 className="truncate font-display text-xl font-extrabold">{tracker.name}</h2>
           <div className="mt-0.5 flex flex-wrap gap-1">
             <Chip size="xs">{TYPE_INFO[tracker.type].label}</Chip>
             {tracker.target !== undefined && <Chip size="xs">{tracker.direction === "lower" ? "≤" : "≥"} {tracker.target} {tracker.unit}</Chip>}

@@ -7,7 +7,7 @@ import { formatTime } from "@/lib/date";
 import { isTaskDone } from "@/lib/selectors";
 import { BG } from "@/lib/theme/colors";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Repeat } from "lucide-react";
+import { GripVertical, Repeat } from "lucide-react";
 
 /** Planner task chip: draggable between days/Inbox, and a drop target to insert before. */
 export function DraggableTask({ task, date, onOpen }: { task: Task; date: ISODate | null; onOpen: (t: Task) => void }) {
@@ -23,10 +23,9 @@ export function DraggableTask({ task, date, onOpen }: { task: Task; date: ISODat
     <li ref={drop.setNodeRef} className={clsx("relative", drop.isOver && !drag.isDragging && "before:absolute before:-top-1 before:left-0 before:right-0 before:h-1 before:rounded-full before:bg-ink")}>
       <div
         ref={drag.setNodeRef}
-        {...drag.attributes}
         {...drag.listeners}
         className={clsx(
-          "flex items-start gap-2 rounded-xl border-2 border-transparent px-1.5 py-1 hover:border-line hover:bg-paper",
+          "group flex items-start gap-2 rounded-xl border-2 border-transparent px-1.5 py-1 hover:border-line hover:bg-paper",
           !recurring && "cursor-grab active:cursor-grabbing",
           drag.isDragging && "opacity-30",
         )}
@@ -39,7 +38,12 @@ export function DraggableTask({ task, date, onOpen }: { task: Task; date: ISODat
           {task.title}
           {task.time && <span className="ml-1 whitespace-nowrap text-[11px] font-bold text-muted">{formatTime(task.time, fmt)}</span>}
         </button>
-        {recurring && <Repeat size={12} className="mt-1 shrink-0 text-muted" aria-label="Repeats" />}
+        {recurring ? <Repeat size={12} className="mt-1 shrink-0 text-muted" aria-label="Repeats" /> : (
+          <button type="button" {...drag.attributes} onKeyDown={drag.listeners?.onKeyDown as React.KeyboardEventHandler | undefined} aria-label={`Move “${task.title}”`}
+            className="shrink-0 rounded p-0.5 text-muted opacity-0 focus-visible:opacity-100 group-hover:opacity-100">
+            <GripVertical size={14} />
+          </button>
+        )}
       </div>
     </li>
   );

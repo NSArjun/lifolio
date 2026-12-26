@@ -24,7 +24,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (hydrated && !onboarded && !bare) router.replace("/onboarding");
   }, [hydrated, onboarded, bare, router]);
 
-  if (!hydrated || (!onboarded && !bare)) {
+  // Bare routes (onboarding, offline) need no stored data, so they render on the server too.
+  if (!bare && (!hydrated || !onboarded)) {
     return (
       <>
         <ThemeApplier />
