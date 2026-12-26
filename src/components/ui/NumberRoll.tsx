@@ -10,7 +10,7 @@ export function NumberRoll({ value, className, suffix }: { value: number | strin
   const level = useAnimationLevel();
   const text = String(value);
   return (
-    <span className={className} aria-label={`${text}${suffix ?? ""}`} role="text">
+    <span className={className} aria-label={`${text}${suffix ?? ""}`} role="text" style={{ fontVariantNumeric: "tabular-nums" }}>
       <span aria-hidden className="inline-flex overflow-hidden leading-none" style={{ height: "1em", lineHeight: 1 }}>
         {text.split("").map((ch, i) => {
           const d = DIGITS.indexOf(ch);

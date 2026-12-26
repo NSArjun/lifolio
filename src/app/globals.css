@@ -142,3 +142,14 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
   .surface { box-shadow: none !important; break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Range slider (ink track, pastel fill, chunky thumb) ---------- */
+.lifolio-range { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 999px; border: 2px solid rgb(var(--line));
+  background: linear-gradient(90deg, var(--fill) var(--pct), rgb(var(--paper)) var(--pct)); }
+.lifolio-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 999px; background: rgb(var(--card));
+  border: 2px solid rgb(var(--line)); box-shadow: 2px 2px 0 rgb(var(--shadow)); cursor: grab; }
+.lifolio-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: rgb(var(--card)); border: 2px solid rgb(var(--line)); box-shadow: 2px 2px 0 rgb(var(--shadow)); }
+
+/* Water droplet surface wobble (one-shot) */
+@keyframes drop-wobble { 0% { transform: translateX(0); } 30% { transform: translateX(-3px); } 60% { transform: translateX(2px); } 100% { transform: translateX(0); } }
+.drop-wobble { animation: drop-wobble 0.6s ease-out 0.25s 1; }
