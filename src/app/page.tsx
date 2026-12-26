@@ -1,5 +1,5 @@
-import { PageHeader } from "@/components/shell/PageHeader";
+import { HomeView } from "@/components/home/HomeView";
 
 export default function Home() {
-  return <PageHeader title="Today" subtitle="Your dashboard is on its way." />;
+  return <HomeView />;
 }

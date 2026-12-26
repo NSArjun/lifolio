@@ -4,6 +4,7 @@ import { useUI } from "@/store/ui";
 import { onKonamiKey } from "@/lib/eggs";
 import { useStore } from "@/store";
 import { scheduleHabitReminders } from "@/lib/reminders";
+import { LeafConfetti } from "@/components/effects/LeafConfetti";
 
 /** App-wide listeners and overlays (shortcuts, eggs, Quick Add, celebrations). */
 export function GlobalLayer() {
@@ -25,5 +26,5 @@ export function GlobalLayer() {
   const habits = useStore((s) => s.habits);
   useEffect(() => scheduleHabitReminders(habits, () => useStore.getState().habitLogs), [habits]);
 
-  return null;
+  return <LeafConfetti />;
 }

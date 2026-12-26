@@ -50,9 +50,9 @@ export function getActivityCount(s: ActivityInput, iso: ISODate): number {
 export function getActivityLevel(s: ActivityInput, iso: ISODate): 0 | 1 | 2 | 3 | 4 {
   const n = getActivityCount(s, iso);
   if (n === 0) return 0;
-  if (n <= 2) return 1;
-  if (n <= 5) return 2;
-  if (n <= 8) return 3;
+  if (n <= 3) return 1;
+  if (n <= 7) return 2;
+  if (n <= 11) return 3;
   return 4;
 }
 

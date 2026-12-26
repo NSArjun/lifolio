@@ -52,5 +52,7 @@ describe("day progress & activity", () => {
     expect(getActivityLevel(empty, "2027-01-10")).toBe(0);
     const busy = { ...empty, dayLogs: { "2027-01-10": { mood: 3, energy: 2, note: "hi" } }, trackerEntries: { a: { "2027-01-10": 3 }, b: { "2027-01-10": 2 } } };
     expect(getActivityLevel(busy, "2027-01-10")).toBe(2);
+    const full = { ...busy, journal: { "2027-01-10": { date: "2027-01-10", content: null, text: "hello", scrapbook: [], createdAt: "", updatedAt: "" } }, trackerEntries: Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`t${i}`, { "2027-01-10": 1 }])) };
+    expect(getActivityLevel(full, "2027-01-10")).toBe(4);
   });
 });

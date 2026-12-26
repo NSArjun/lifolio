@@ -13,7 +13,7 @@ function Drop({ filled, color, onClick, label, index }: { filled: boolean; color
   const level = useAnimationLevel();
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-pressed={filled} className="transition-transform hover:-translate-y-0.5">
-      <svg viewBox="0 0 24 24" width="30" height="34" aria-hidden>
+      <svg viewBox="0 0 24 24" width="25" height="29" aria-hidden>
         <defs><clipPath id={`c${id}`}><path d={DROP} /></clipPath></defs>
         <g clipPath={`url(#c${id})`}>
           <rect width="24" height="24" fill="rgb(var(--paper))" />
@@ -35,7 +35,7 @@ export function Droplets({ tracker, value, onChange }: { tracker: Tracker; value
   const isWater = tracker.icon === "Droplet" || tracker.icon === "GlassWater" || tracker.icon === "💧";
   const set = (i: number) => onChange(value === i + 1 ? i : i + 1);
   return (
-    <div className="flex flex-wrap items-center gap-1" role="group" aria-label={`${tracker.name}: ${value} of ${count}`}>
+    <div className="flex flex-wrap items-center gap-0.5" role="group" aria-label={`${tracker.name}: ${value} of ${count}`}>
       {Array.from({ length: count }, (_, i) =>
         isWater ? (
           <Drop key={i} index={i} filled={i < value} color={tracker.color} onClick={() => set(i)} label={`${i + 1} ${tracker.unit ?? ""}`.trim()} />

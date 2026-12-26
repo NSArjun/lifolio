@@ -16,6 +16,8 @@
   --onrail: 251 245 230;
   --dot: 26 26 26;
   --dot-alpha: 0.09;
+  --night: 58 62 96;
+  --star: 255 247 214;
 
   /* Pastel Pop (default) */
   --butter: 247 216 107;     --butter-deep: 239 201 76;
@@ -153,3 +155,25 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
 /* Water droplet surface wobble (one-shot) */
 @keyframes drop-wobble { 0% { transform: translateX(0); } 30% { transform: translateX(-3px); } 60% { transform: translateX(2px); } 100% { transform: translateX(0); } }
 .drop-wobble { animation: drop-wobble 0.6s ease-out 0.25s 1; }
+
+/* ---------- Hero scene ambient loops (only rendered at animation level "full") ---------- */
+.hero-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: hero-spin 40s linear infinite; }
+@keyframes hero-spin { to { transform: rotate(360deg); } }
+.hero-drift { animation: hero-drift 34s ease-in-out infinite; }
+@keyframes hero-drift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(64px); } }
+.hero-twinkle { animation: hero-twinkle 3s ease-in-out infinite; }
+@keyframes hero-twinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+.hero-steam { animation: hero-steam 4s ease-in-out infinite; }
+@keyframes hero-steam { 0%,100% { transform: translateY(0); opacity: 0.9; } 50% { transform: translateY(-6px); opacity: 0.45; } }
+.hero-nod { transform-box: fill-box; transform-origin: 30% 100%; animation: hero-nod 5s ease-in-out infinite; }
+@keyframes hero-nod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+.hero-rise { animation: hero-rise 6s cubic-bezier(0.22,1,0.36,1) 1 both; }
+@keyframes hero-rise { from { transform: translateY(28px); } to { transform: translateY(0); } }
+.hero-walk { offset-rotate: 0deg; animation: hero-walk 36s linear infinite; }
+@keyframes hero-walk { 0% { offset-distance: 0%; opacity: 0; } 4% { opacity: 1; } 82% { offset-distance: 100%; opacity: 1; } 92% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+.hero-bob { animation: hero-bob 0.7s ease-in-out infinite; }
+@keyframes hero-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.hero-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: hero-sway 6s ease-in-out infinite; }
+@keyframes hero-sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.leaf-fall { animation: leaf-fall 1.6s cubic-bezier(0.4,0,0.6,1) 1 forwards; }
+@keyframes leaf-fall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 60% { transform: translate(-26px,60px) rotate(-120deg); opacity: 1; } 100% { transform: translate(-40px,110px) rotate(-200deg); opacity: 0; } }

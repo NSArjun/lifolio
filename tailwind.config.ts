@@ -25,6 +25,7 @@ const config: Config = {
       accent: v("accent"),
       onpastel: v("onpastel"),
       rail: v("rail"),
+      night: v("night"),
       onrail: v("onrail"),
     },
     fontFamily: {
