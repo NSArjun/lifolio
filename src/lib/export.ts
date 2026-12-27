@@ -61,7 +61,16 @@ export function journalToMarkdown(journal: Record<ISODate, JournalEntry>, dayLog
   return parts.join("\n");
 }
 
-export function download(filename: string, content: string, type = "application/json") {
+/** Save a text file: a browser download on the web, the share sheet in the Android app. */
+export async function download(filename: string, content: string, type = "application/json") {
+  const { Capacitor } = await import("@capacitor/core");
+  if (Capacitor.isNativePlatform()) {
+    const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import("@capacitor/filesystem"), import("@capacitor/share")]);
+    const { uri } = await Filesystem.writeFile({ path: filename, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    // Closing the share sheet without picking a target rejects; that's not an error.
+    await Share.share({ title: filename, files: [uri] }).catch(() => {});
+    return;
+  }
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
   a.href = url;

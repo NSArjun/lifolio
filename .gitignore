@@ -11,3 +11,7 @@ public/workbox-*.js
 public/workbox-*.js.map
 public/fallback-*.js
 .DS_Store
+
+# Android signing
+*.jks
+*.keystore

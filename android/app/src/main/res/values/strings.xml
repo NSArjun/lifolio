@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lifolio</string>
+    <string name="title_activity_main">Lifolio</string>
+    <string name="package_name">app.lifolio.tracker</string>
+    <string name="custom_url_scheme">app.lifolio.tracker</string>
+</resources>

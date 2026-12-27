@@ -1,5 +1,6 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
+import { normPath } from "@/lib/nav";
 import { useEffect, type ReactNode } from "react";
 import { useStore } from "@/store";
 import { useHydrated } from "@/lib/hooks/useHydrated";
@@ -18,7 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const onboarded = useStore((s) => s.profile.onboarded);
   const pathname = usePathname();
   const router = useRouter();
-  const bare = BARE_ROUTES.includes(pathname);
+  const bare = BARE_ROUTES.includes(normPath(pathname));
 
   useEffect(() => {
     if (hydrated && !onboarded && !bare) router.replace("/onboarding");

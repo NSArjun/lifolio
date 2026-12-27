@@ -23,4 +23,10 @@ export const ALL_NAV = [...NAV_PRIMARY, ...NAV_SECONDARY, NAV_CHARMS, NAV_SETTIN
 /** Mobile bottom bar: 4 icons around the FAB; everything else lives in "More". */
 export const MOBILE_BAR = { left: [NAV_PRIMARY[0], NAV_PRIMARY[1]], right: [NAV_SECONDARY[0]] };
 
-export const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+/** Static export (Capacitor) serves routes with a trailing slash; compare without it. */
+export const normPath = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
+
+export const isActive = (pathname: string, href: string) => {
+  const path = normPath(pathname);
+  return href === "/" ? path === "/" : path.startsWith(href);
+};
