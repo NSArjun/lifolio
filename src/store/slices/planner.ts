@@ -1,6 +1,7 @@
 import type { Category, ISODate, SpecialDate, Task, WeeklyReset } from "@/lib/types";
 import { uid } from "@/lib/id";
-import { nextOrder, removeWithRestore, stamp, type Restore, type Slice } from "../types";
+import { nextOrder, stamp, type Restore, type Slice } from "../types";
+import { trashFromList } from "../trash";
 
 export type NewTask = Partial<Omit<Task, "id" | "createdAt">> & { title: string };
 
@@ -42,7 +43,7 @@ export const createPlanner: Slice<PlannerActions> = (set, get) => ({
       }),
       ...stamp(),
     })),
-  deleteTask: (id) => removeWithRestore(get, set, "tasks", id),
+  deleteTask: (id) => trashFromList(get, set, "tasks", id),
   moveTask: (id, date, beforeId) =>
     set((s) => {
       const task = s.tasks.find((t) => t.id === id);
@@ -63,7 +64,7 @@ export const createPlanner: Slice<PlannerActions> = (set, get) => ({
     return id;
   },
   updateCategory: (id, patch) => set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)), ...stamp() })),
-  deleteCategory: (id) => removeWithRestore(get, set, "categories", id),
+  deleteCategory: (id) => trashFromList(get, set, "categories", id),
   saveWeeklyReset: (r) => set((s) => ({ weeklyResets: { ...s.weeklyResets, [r.weekStart]: r }, ...stamp() })),
   addSpecialDate: (d) => {
     const id = uid("sd");
@@ -72,5 +73,5 @@ export const createPlanner: Slice<PlannerActions> = (set, get) => ({
   },
   updateSpecialDate: (id, patch) =>
     set((s) => ({ specialDates: s.specialDates.map((d) => (d.id === id ? { ...d, ...patch } : d)), ...stamp() })),
-  deleteSpecialDate: (id) => removeWithRestore(get, set, "specialDates", id),
+  deleteSpecialDate: (id) => trashFromList(get, set, "specialDates", id),
 });

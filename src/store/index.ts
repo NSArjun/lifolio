@@ -11,6 +11,7 @@ import { createTrackers } from "./slices/trackers";
 import { createDay } from "./slices/day";
 import { createGoals } from "./slices/goals";
 import { createContent } from "./slices/content";
+import { createTrash } from "./trash";
 
 export const STORE_KEY = "lifolio-store";
 
@@ -25,6 +26,7 @@ export const useStore = create<Store>()(
       ...createDay(...a),
       ...createGoals(...a),
       ...createContent(...a),
+      ...createTrash(a[0], a[1]),
     }),
     {
       name: STORE_KEY,

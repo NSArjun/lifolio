@@ -1,6 +1,7 @@
 import type { Goal, GoalCategory, GoalStep, VisionItem } from "@/lib/types";
 import { uid } from "@/lib/id";
-import { nextOrder, removeWithRestore, stamp, type Restore, type Slice } from "../types";
+import { nextOrder, stamp, type Restore, type Slice } from "../types";
+import { moveToTrash, trashFromList } from "../trash";
 
 export interface GoalActions {
   addGoal: (g: Pick<Goal, "title" | "why" | "color"> & Partial<Goal> & { stepTexts?: string[] }) => string;
@@ -42,7 +43,7 @@ export const createGoals: Slice<GoalActions> = (set, get) => {
       return id;
     },
     updateGoal: (id, patch) => mapGoal(id, (g) => ({ ...g, ...patch })),
-    deleteGoal: (id) => removeWithRestore(get, set, "goals", id),
+    deleteGoal: (id) => trashFromList(get, set, "goals", id),
     addStep: (goalId, step) => mapGoal(goalId, (g) => ({ ...g, steps: [...g.steps, { ...step, id: uid("st"), done: false }] })),
     updateStep: (goalId, stepId, patch) =>
       mapGoal(goalId, (g) => ({ ...g, steps: g.steps.map((s) => (s.id === stepId ? { ...s, ...patch } : s)) })),
@@ -55,14 +56,8 @@ export const createGoals: Slice<GoalActions> = (set, get) => {
       const goal = get().goals.find((g) => g.id === goalId);
       const index = goal?.steps.findIndex((s) => s.id === stepId) ?? -1;
       if (!goal || index < 0) return () => {};
-      const step = goal.steps[index];
-      mapGoal(goalId, (g) => ({ ...g, steps: g.steps.filter((s) => s.id !== stepId) }));
-      return () =>
-        mapGoal(goalId, (g) => {
-          const steps = [...g.steps];
-          steps.splice(index, 0, step);
-          return { ...g, steps };
-        });
+      const goals = get().goals.map((g) => (g.id === goalId ? completeIfDone({ ...g, steps: g.steps.filter((s) => s.id !== stepId) }) : g));
+      return moveToTrash(get, set, "step", index, goal.steps[index], { goals }, { goalId });
     },
     reorderSteps: (goalId, ids) =>
       mapGoal(goalId, (g) => ({ ...g, steps: ids.map((id) => g.steps.find((s) => s.id === id)!).filter(Boolean) })),
@@ -73,7 +68,7 @@ export const createGoals: Slice<GoalActions> = (set, get) => {
     },
     updateGoalCategory: (id, patch) =>
       set((s) => ({ goalCategories: s.goalCategories.map((c) => (c.id === id ? { ...c, ...patch } : c)), ...stamp() })),
-    deleteGoalCategory: (id) => removeWithRestore(get, set, "goalCategories", id),
+    deleteGoalCategory: (id) => trashFromList(get, set, "goalCategories", id),
     addVisionItem: (v) => {
       const id = uid("v");
       const z = get().vision.reduce((m, x) => Math.max(m, x.z), 0) + 1;
@@ -81,6 +76,6 @@ export const createGoals: Slice<GoalActions> = (set, get) => {
       return id;
     },
     updateVisionItem: (id, patch) => set((s) => ({ vision: s.vision.map((v) => (v.id === id ? { ...v, ...patch } : v)), ...stamp() })),
-    deleteVisionItem: (id) => removeWithRestore(get, set, "vision", id),
+    deleteVisionItem: (id) => trashFromList(get, set, "vision", id),
   };
 };

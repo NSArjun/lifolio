@@ -1,5 +1,6 @@
 import type { Breakpoint, LayoutItem } from "@/lib/types";
 import { DEFAULT_LAYOUT, DEFAULT_SETTINGS, initialData, type DataState } from "./defaults";
+import { liveTrash } from "./trash";
 
 export const SCHEMA_VERSION = 2;
 
@@ -47,5 +48,7 @@ export function migrate(persisted: unknown, fromVersion: number): DataState {
   };
   merged.profile = { ...base.profile, ...(s.profile as Loose) };
   merged.eggs = { ...base.eggs, ...(s.eggs as Loose) };
+  // Anything in the recycle bin longer than 30 days is gone for good.
+  merged.trash = Array.isArray(s.trash) ? liveTrash(s.trash as DataState["trash"]) : [];
   return merged;
 }

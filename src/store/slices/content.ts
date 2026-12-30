@@ -1,6 +1,7 @@
 import type { Quote } from "@/lib/types";
 import { uid } from "@/lib/id";
-import { removeWithRestore, stamp, type Restore, type Slice } from "../types";
+import { stamp, type Restore, type Slice } from "../types";
+import { trashFromList } from "../trash";
 
 export interface ContentActions {
   addQuote: (q: Pick<Quote, "text" | "author">) => string;
@@ -18,7 +19,7 @@ export const createContent: Slice<ContentActions> = (set, get) => ({
     return id;
   },
   updateQuote: (id, patch) => set((s) => ({ quotes: s.quotes.map((q) => (q.id === id ? { ...q, ...patch } : q)), ...stamp() })),
-  deleteQuote: (id) => removeWithRestore(get, set, "quotes", id),
+  deleteQuote: (id) => trashFromList(get, set, "quotes", id),
   toggleFavoriteQuote: (id) =>
     set((s) => ({
       favoriteQuotes: s.favoriteQuotes.includes(id) ? s.favoriteQuotes.filter((x) => x !== id) : [...s.favoriteQuotes, id],

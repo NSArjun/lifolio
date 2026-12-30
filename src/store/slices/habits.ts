@@ -3,6 +3,7 @@ import { uid } from "@/lib/id";
 import { habitGoal } from "@/lib/selectors/habits";
 import { todayISO } from "@/lib/date";
 import { nextOrder, stamp, type Restore, type Slice } from "../types";
+import { moveToTrash } from "../trash";
 
 export type NewHabit = Omit<Habit, "id" | "order" | "createdAt" | "archived"> & Partial<Pick<Habit, "createdAt">>;
 
@@ -30,16 +31,8 @@ export const createHabits: Slice<HabitActions> = (set, get) => ({
     const s = get();
     const index = s.habits.findIndex((h) => h.id === id);
     if (index < 0) return () => {};
-    const habit = s.habits[index];
-    const log = s.habitLogs[id];
-    const { [id]: _removed, ...rest } = s.habitLogs;
-    set({ habits: s.habits.filter((h) => h.id !== id), habitLogs: rest, ...stamp() });
-    return () => {
-      const cur = get();
-      const habits = [...cur.habits];
-      habits.splice(index, 0, habit);
-      set({ habits, habitLogs: log ? { ...cur.habitLogs, [id]: log } : cur.habitLogs, ...stamp() });
-    };
+    const { [id]: log, ...rest } = s.habitLogs;
+    return moveToTrash(get, set, "habit", index, s.habits[index], { habits: s.habits.filter((h) => h.id !== id), habitLogs: rest }, log);
   },
   setHabitValue: (id, iso, value) =>
     set((s) => {

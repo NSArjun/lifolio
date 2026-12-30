@@ -1,6 +1,7 @@
 import type { ISODate, Tracker, TrackerValue } from "@/lib/types";
 import { uid } from "@/lib/id";
 import { nextOrder, stamp, type Restore, type Slice } from "../types";
+import { moveToTrash } from "../trash";
 
 export type NewTracker = Omit<Tracker, "id" | "order" | "archived">;
 
@@ -24,16 +25,8 @@ export const createTrackers: Slice<TrackerActions> = (set, get) => ({
     const s = get();
     const index = s.trackers.findIndex((t) => t.id === id);
     if (index < 0) return () => {};
-    const tracker = s.trackers[index];
-    const entries = s.trackerEntries[id];
-    const { [id]: _removed, ...rest } = s.trackerEntries;
-    set({ trackers: s.trackers.filter((t) => t.id !== id), trackerEntries: rest, ...stamp() });
-    return () => {
-      const cur = get();
-      const trackers = [...cur.trackers];
-      trackers.splice(index, 0, tracker);
-      set({ trackers, trackerEntries: entries ? { ...cur.trackerEntries, [id]: entries } : cur.trackerEntries, ...stamp() });
-    };
+    const { [id]: entries, ...rest } = s.trackerEntries;
+    return moveToTrash(get, set, "tracker", index, s.trackers[index], { trackers: s.trackers.filter((t) => t.id !== id), trackerEntries: rest }, entries);
   },
   setTrackerValue: (id, iso, value) =>
     set((s) => {

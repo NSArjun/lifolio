@@ -1,5 +1,6 @@
 import type { DayLog, EnergyScale, ISODate, JournalEntry, MoodScale, ScrapbookItem } from "@/lib/types";
 import { stamp, type Restore, type Slice } from "../types";
+import { moveToTrash } from "../trash";
 
 export interface DayActions {
   setDayLog: (iso: ISODate, patch: Partial<DayLog>) => void;
@@ -38,7 +39,6 @@ export const createDay: Slice<DayActions> = (set, get) => ({
     const entry = get().journal[iso];
     if (!entry) return () => {};
     const { [iso]: _removed, ...rest } = get().journal;
-    set({ journal: rest, ...stamp() });
-    return () => set((s) => ({ journal: { ...s.journal, [iso]: entry }, ...stamp() }));
+    return moveToTrash(get, set, "journal", 0, entry, { journal: rest });
   },
 });

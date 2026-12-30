@@ -4,6 +4,7 @@ export type ID = string;
 
 export const COLOR_KEYS = ["butter", "bubblegum", "sky", "sage", "coral", "mint"] as const;
 export type ColorKey = (typeof COLOR_KEYS)[number];
+export type CalendarStyle = "indian" | "standard";
 
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export const ALL_DAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -61,6 +62,9 @@ export interface Settings {
   quoteSources: QuoteSource[];
   quoteRotationSec: number;
   holidayRegion: string; // id from presets/holidays or "none"
+  /** "indian" marks weekends and uses India's gazetted holidays and major festivals; "standard" uses `holidayRegion`. */
+  calendarStyle: CalendarStyle;
+  visionSurface: VisionSurface;
   journalPaper: "lined" | "dotted" | "plain";
   layout: Record<Breakpoint, LayoutItem[]>;
 }
@@ -197,7 +201,9 @@ export interface Goal {
   completedAt?: string;
 }
 
-export type VisionKind = "photo" | "word" | "tape" | "charm";
+export type VisionKind = "photo" | "word" | "tape" | "charm" | "sticker" | "note" | "decor";
+export type VisionSurface = "cork" | "kraft" | "linen" | "grid" | "chalk" | "dotted";
+export type WordStyle = "sticker" | "script" | "label" | "torn" | "stamp";
 export interface VisionItem {
   id: ID;
   kind: VisionKind;
@@ -209,7 +215,10 @@ export interface VisionItem {
   imageKey?: string;
   text?: string;
   color?: ColorKey;
+  /** tape / charm / sticker / decor id */
   ref?: string;
+  /** Word style (words only). */
+  variant?: WordStyle;
 }
 
 // ---------- Content ----------
@@ -224,6 +233,26 @@ export interface SpecialDate {
   kind: SpecialKind;
   recurring: boolean;
   color: ColorKey;
+}
+
+// ---------- Recycle bin ----------
+/** Which collection a deleted thing came from. */
+export type TrashKind =
+  | "tasks" | "goals" | "quotes" | "vision" | "categories" | "goalCategories" | "specialDates"
+  | "habit" | "tracker" | "journal" | "step";
+
+/** A deleted item, kept for 30 days so it can be put back exactly where it was. */
+export interface TrashEntry {
+  id: ID;
+  kind: TrashKind;
+  /** Shown in the recycle bin. */
+  label: string;
+  deletedAt: string;
+  /** Position in its list when it was deleted. */
+  index: number;
+  item: unknown;
+  /** Habit logs, tracker entries, or { goalId } for a goal step. */
+  extra?: unknown;
 }
 
 // ---------- Weekly reset, charms, eggs ----------

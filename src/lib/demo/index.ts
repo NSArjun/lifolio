@@ -92,7 +92,7 @@ export function buildDemoData(today = todayISO(), keep?: Partial<DataState>): Da
     journal: demoJournal(today) as Record<string, JournalEntry>,
     vision: demoVision(),
     quotes: [{ id: "demo-q1", text: "Make it simple, but significant.", author: "Me, on a good day", source: "mine" }],
-    favoriteQuotes: ["lf-2", "lf-18"],
+    favoriteQuotes: ["cl-3", "cl-6"],
     specialDates: [
       { id: "demo-sd1", date: "06-14", label: "My birthday", kind: "birthday", recurring: true, color: "bubblegum" },
       { id: "demo-sd2", date: "09-03", label: "Anniversary", kind: "anniversary", recurring: true, color: "coral" },

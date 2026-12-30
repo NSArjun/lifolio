@@ -1,7 +1,7 @@
 import type {
   Breakpoint, Category, DayLog, EasterEggState, EnergyScale, Goal, GoalCategory, Habit, HabitLogs,
   ISODate, JournalEntry, LayoutItem, MoodScale, Profile, Quote, Settings, SpecialDate, Task, Tracker,
-  TrackerEntries, VisionItem, WeeklyReset,
+  TrackerEntries, TrashEntry, VisionItem, WeeklyReset,
 } from "@/lib/types";
 import { DEFAULT_CATEGORIES, DEFAULT_ENERGY, DEFAULT_GOAL_CATEGORIES, DEFAULT_MOOD } from "@/lib/presets/scales";
 import { INTENTION_PROMPTS, JOURNAL_PROMPTS } from "@/lib/presets/prompts";
@@ -52,9 +52,11 @@ export const DEFAULT_SETTINGS: Settings = {
   journalPaper: "lined",
   heroChips: ["tasks", "habits", "trackers", "mood", "streak", "goals", "dayOfYear"],
   statChips: ["tasks", "habits", "trackers"],
-  quoteSources: ["lifolio", "classic", "mine"],
+  quoteSources: ["classic", "mine"],
   quoteRotationSec: 12,
   holidayRegion: "none",
+  calendarStyle: "indian",
+  visionSurface: "cork",
   layout: DEFAULT_LAYOUT,
 };
 
@@ -89,6 +91,8 @@ export interface DataState {
   journalPrompts: string[];
   charms: Partial<Record<CharmId, string>>;
   eggs: EasterEggState;
+  /** Recycle bin: deleted items, newest first, kept for 30 days. */
+  trash: TrashEntry[];
   /** Bumped on every mutation; a future sync backend can diff on this. */
   updatedAt: string;
 }
@@ -118,6 +122,7 @@ export function initialData(): DataState {
     journalPrompts: [...JOURNAL_PROMPTS],
     charms: {},
     eggs: { completionCelebrated: [], streakFlameSeen: {} },
+    trash: [],
     updatedAt: new Date(0).toISOString(),
   };
 }
