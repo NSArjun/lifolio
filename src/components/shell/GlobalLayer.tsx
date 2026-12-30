@@ -8,6 +8,8 @@ import { LeafConfetti } from "@/components/effects/LeafConfetti";
 import { CharmWatcher } from "@/components/effects/CharmWatcher";
 import { EggOverlays } from "@/components/effects/EggOverlays";
 import { QuickAdd } from "@/components/quickadd/QuickAdd";
+import { AppTour } from "@/components/tour/AppTour";
+import { WidgetSync } from "@/components/effects/WidgetSync";
 
 /** App-wide listeners and overlays (shortcuts, eggs, Quick Add, celebrations). */
 export function GlobalLayer() {
@@ -35,6 +37,8 @@ export function GlobalLayer() {
       <EggOverlays />
       <CharmWatcher />
       <QuickAdd />
+      <AppTour />
+      <WidgetSync />
     </>
   );
 }

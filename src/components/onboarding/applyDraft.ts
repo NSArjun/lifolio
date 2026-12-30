@@ -5,8 +5,8 @@ import type { OnboardingDraft } from "./draft";
 /** Write a finished (or partly skipped) onboarding draft into the store. */
 export function applyDraft(d: OnboardingDraft) {
   const s = useStore.getState();
-  s.setProfile({ name: d.name.trim(), avatar: d.avatar, focusAreas: d.focusAreas, onboarded: true });
-  s.setSettings({ weekStartsOn: d.weekStartsOn, palette: d.palette, animationLevel: d.animationLevel });
+  s.setProfile({ name: d.name.trim(), avatar: d.avatar, focusAreas: d.focusAreas, birthday: d.birthday, onboarded: true });
+  s.setSettings({ weekStartsOn: d.weekStartsOn, calendarStyle: d.calendarStyle, palette: d.palette, animationLevel: d.animationLevel });
   const today = todayISO();
   for (const h of d.habits) {
     if (s.habits.some((x) => x.name === h.name)) continue;

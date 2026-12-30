@@ -1,12 +1,13 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
 import { LogoLockup } from "@/components/brand";
 import { Button } from "@/components/ui/Button";
 import { useStore } from "@/store";
+import { useUI } from "@/store/ui";
 import { initialData } from "@/store/defaults";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import { useAnimationLevel } from "@/lib/hooks/useAnimationLevel";
@@ -19,13 +20,17 @@ import { StepFocus } from "./StepFocus";
 import { StepHabits } from "./StepHabits";
 import { StepTrackers } from "./StepTrackers";
 import { StepGoals } from "./StepGoals";
+import { StepWelcome } from "./StepWelcome";
+import { StepDone } from "./StepDone";
 
 const STEPS = [
+  { title: "Welcome to Lifolio", sub: "One cosy place for your plans, habits, trackers and journal.", Cmp: StepWelcome },
   { title: "Hello there.", sub: "A few quick questions so Lifolio feels like yours.", Cmp: StepProfile },
   { title: "What matters this year?", sub: "Pick a few focus areas. We'll use them to suggest habits.", Cmp: StepFocus },
   { title: "Choose a few habits", sub: "Start small. You can add, edit or archive them later.", Cmp: StepHabits },
   { title: "What would you like to track?", sub: "Water is just one idea. Track anything, any way you like.", Cmp: StepTrackers },
   { title: "Dream a little", sub: "Set up to three goals, then pick your colours.", Cmp: StepGoals },
+  { title: "You're all set", sub: "Here's your Lifolio. You can change any of it later.", Cmp: StepDone },
 ];
 
 /** Server and first client render use defaults; remount with stored values once hydrated. */
@@ -44,6 +49,8 @@ function WizardSteps({ hydrated }: { hydrated: boolean }) {
     name: s.profile.name,
     avatar: s.profile.avatar,
     weekStartsOn: s.settings.weekStartsOn,
+    birthday: s.profile.birthday,
+    calendarStyle: s.settings.calendarStyle,
     focusAreas: s.profile.focusAreas,
     habits: [],
     trackers: [],
@@ -53,7 +60,11 @@ function WizardSteps({ hydrated }: { hydrated: boolean }) {
   }));
   const update = (patch: Partial<OnboardingDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n); };
-  const finish = () => { applyDraft(draft); router.replace("/"); };
+  const finish = (tour: boolean) => {
+    applyDraft(draft);
+    router.replace("/");
+    if (tour) setTimeout(() => useUI.getState().setTourOpen(true), 600);
+  };
   const loadDemo = () => {
     useStore.getState().replaceAll(buildDemoData(undefined, { settings: { ...useStore.getState().settings, palette: draft.palette, animationLevel: draft.animationLevel } }));
     router.replace("/");
@@ -61,17 +72,16 @@ function WizardSteps({ hydrated }: { hydrated: boolean }) {
   const last = step === STEPS.length - 1;
   /** Skipping a step discards whatever was picked on it. */
   const skip = () => {
-    const cleared: Partial<OnboardingDraft>[] = [{}, { focusAreas: [] }, { habits: [] }, { trackers: [] }, { goals: [] }];
-    const next = { ...draft, ...cleared[step] };
-    setDraft(next);
-    if (last) { applyDraft(next); router.replace("/"); } else go(step + 1);
+    const cleared: Partial<OnboardingDraft>[] = [{}, {}, { focusAreas: [] }, { habits: [] }, { trackers: [] }, { goals: [] }, {}];
+    setDraft({ ...draft, ...cleared[step] });
+    go(step + 1);
   };
   const { Cmp, title, sub } = STEPS[step];
 
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-8 md:py-12">
       <div className="mb-6 flex items-center justify-between">
-        <LogoLockup size={34} />
+        <LogoLockup size={24} />
         <Button size="sm" variant="butter" icon={<Wand2 size={15} />} onClick={loadDemo}>Load demo data</Button>
       </div>
 
@@ -104,12 +114,19 @@ function WizardSteps({ hydrated }: { hydrated: boolean }) {
 
       <div className="mt-6 flex items-center justify-between gap-3">
         <Button variant="ghost" icon={<ArrowLeft size={16} />} onClick={() => go(step - 1)} disabled={step === 0}>Back</Button>
-        <div className="flex gap-2">
-          <Button variant="paper" onClick={skip}>Skip</Button>
-          <Button variant="ink" size="lg" onClick={() => (last ? finish() : go(step + 1))}>
-            {last ? "Start my year" : "Next"} <ArrowRight size={18} />
-          </Button>
-        </div>
+        {last ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="paper" onClick={() => finish(false)}>Skip the tour</Button>
+            <Button variant="ink" size="lg" icon={<Compass size={18} />} onClick={() => finish(true)}>Start with a tour</Button>
+          </div>
+        ) : (
+          <div className="flex gap-2">
+            {step > 0 && <Button variant="paper" onClick={skip}>Skip</Button>}
+            <Button variant="ink" size="lg" onClick={() => go(step + 1)}>
+              {step === 0 ? "Let's begin" : "Next"} <ArrowRight size={18} />
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

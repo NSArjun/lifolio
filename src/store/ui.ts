@@ -25,6 +25,9 @@ interface UIState {
   confettiKey: number;
   sproutField: number;
   beeKey: number;
+  /** The guided app tour is showing. */
+  tourOpen: boolean;
+  setTourOpen: (v: boolean) => void;
   setSelectedDate: (d: ISODate | null) => void;
   openQuickAdd: (seed?: string) => void;
   closeQuickAdd: () => void;
@@ -45,6 +48,8 @@ export const useUI = create<UIState>((set) => ({
   quickAddSeed: "",
   editLayout: false,
   moreOpen: false,
+  tourOpen: false,
+  setTourOpen: (v) => set({ tourOpen: v, moreOpen: false, quickAddOpen: false }),
   toasts: [],
   charmDrop: 0,
   confettiKey: 0,
@@ -69,5 +74,5 @@ export const useUI = create<UIState>((set) => ({
 
 /** Show a delete toast with undo. Pass the Restore returned by a store delete. */
 export function toastDeleted(label: string, restore: () => void) {
-  useUI.getState().toast({ message: `Deleted “${label}”`, undo: restore, kind: "delete" });
+  useUI.getState().toast({ message: `“${label}” moved to the recycle bin`, undo: restore, kind: "delete" });
 }

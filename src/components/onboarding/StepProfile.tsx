@@ -5,11 +5,14 @@ import { useRef } from "react";
 import { Avatar, AVATAR_PRESET_IDS } from "@/components/brand/Avatar";
 import { Field, Segmented } from "@/components/ui/Controls";
 import { saveImage } from "@/lib/images";
-import type { Weekday } from "@/lib/types";
+import type { CalendarStyle, Weekday } from "@/lib/types";
 import type { StepProps } from "./draft";
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export function StepProfile({ draft, update }: StepProps) {
   const file = useRef<HTMLInputElement>(null);
+  const [bm = "", bd = ""] = (draft.birthday ?? "").split("-");
   return (
     <div className="space-y-6">
       <Field label="What should we call you?">
@@ -41,6 +44,25 @@ export function StepProfile({ draft, update }: StepProps) {
             }}
           />
         </div>
+      </div>
+      <div>
+        <span className="label">Birthday (optional)</span>
+        <div className="flex gap-2">
+          <select aria-label="Birthday month" className="input w-auto" value={bm} onChange={(e) => update({ birthday: e.target.value ? `${e.target.value}-${bd || "01"}` : undefined })}>
+            <option value="">Month</option>
+            {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, "0")}>{m}</option>)}
+          </select>
+          <select aria-label="Birthday day" className="input w-24" value={bd} disabled={!bm} onChange={(e) => update({ birthday: `${bm}-${e.target.value}` })}>
+            {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
+          </select>
+        </div>
+        <span className="mt-1 block text-xs text-muted">Just the day, never the year. Lifolio has a little something for it.</span>
+      </div>
+      <div>
+        <span className="label">Calendar</span>
+        <Segmented<CalendarStyle> label="Calendar style" value={draft.calendarStyle} onChange={(v) => update({ calendarStyle: v })}
+          options={[{ value: "indian", label: "🇮🇳 Indian" }, { value: "standard", label: "Standard" }]} />
+        <span className="mt-1 block text-xs text-muted">{draft.calendarStyle === "indian" ? "Weekends, gazetted holidays and major festivals, softly marked." : "Pick a holiday region later in Settings."}</span>
       </div>
       <div>
         <span className="label">Your week starts on</span>
