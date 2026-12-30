@@ -18,6 +18,8 @@ const withPWA = withPWAInit({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // A separate build folder lets a second server or an export run beside `next dev`.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   env: { NEXT_PUBLIC_APP_VERSION: version },
   ...(mobile && { output: "export", trailingSlash: true, images: { unoptimized: true } }),
 };
