@@ -9,7 +9,7 @@ Every egg respects **Settings → Look & feel → Little surprises** (off = none
 | **Busy bee** | Click the Lifolio logo in the rail **7 times within 3 seconds**. | A bee loops across the screen, visits a flower that pops up from the bottom edge, and buzzes off. Unlocks the **Busy bee** charm. | `lib/eggs.tsx` (`onLogoClick`), `components/effects/EggOverlays.tsx` |
 | **Sprout field** | Type the Konami code anywhere outside a text field: ↑ ↑ ↓ ↓ ← → ← → B A | A row of sprouts in your palette pops up along the bottom of the screen, sways, and settles back down. | `lib/eggs.tsx` (`onKonamiKey`), `EggOverlays.tsx` |
 | **Coffee break** | Open Quick Add and type **coffee** (also "a coffee", "cup of coffee", "brew coffee"). | A "Brew a coffee" option appears at the top. Pick it and you go home to a steaming mug in the hero sky for the rest of the day (daytime only). Unlocks **Steaming mug**. | `components/quickadd/QuickAdd.tsx`, `lib/eggs.tsx` (`brewCoffee`), hero `Sky.tsx` |
-| **Night owl** | Open Today between **midnight and 4am**. | The moon wears a nightcap and the quote becomes "Rest is productive too." Unlocks **Sleepy moon**. | `components/home/hero/Hero.tsx` (`isNightOwlHour`) |
+| **Night owl** | Open Today between **midnight and 4am**. | The moon wears a nightcap. Unlocks **Sleepy moon**. | `components/home/hero/Hero.tsx` (`isNightOwlHour`) |
 | **Birthday** | Open Today on the birthday set in your profile. | The date card wears a party hat. Unlocks **Birthday cake**. | `components/home/cards/DateCard.tsx`, `PartyHat.tsx` |
 | **Summit hop** | Log your top mood **five days in a row**. | The little walker on the hill does a happy hop at the hilltop. | `Hero.tsx` (`jump`), `hero/Walker.tsx` |
 | **Springy sprout** | Drag the sprout at the top of the hill, then let go. | It springs back into place and drops a leaf. | `components/home/hero/Sprout.tsx` |
@@ -25,15 +25,18 @@ Every egg respects **Settings → Look & feel → Little surprises** (off = none
 
 These unlock automatically (via `components/effects/CharmWatcher.tsx` and `lib/selectors/charms.ts`) and aren't secret, but their hints in the Charm Box are cryptic:
 
-| Charm | Earned by |
-| --- | --- |
-| Fountain pen | Writing (or scrapbooking) your first journal page |
-| Tiny campfire | Any habit reaching a 7-day streak |
-| Rainbow | Hitting every tracker target on one day |
-| Mountain flag | Completing every step of a goal |
-| Paint palette | Logging a mood on 30 days |
-| Slow & steady snail | 100 completed plans |
-| Little broom | Finishing a weekly reset |
+Four are **Medium** and four are **Hard**; the four secret ones above are the **Easter eggs**.
+
+| Charm | Tier | Earned by |
+| --- | --- | --- |
+| Fountain pen | Medium | Journal (or scrapbook) pages on 10 different days |
+| Tiny campfire | Medium | Any habit reaching a 7-day streak |
+| Rainbow | Medium | Hitting every tracker target on one day |
+| Little broom | Medium | Finishing 4 weekly resets |
+| Lucky clover | Hard | Any habit reaching a 30-day streak |
+| Mountain flag | Hard | Completing 3 goals (every step done) |
+| Slow & steady snail | Hard | 250 completed plans |
+| Paint palette | Hard | Logging a mood on 100 days |
 
 ## Testing them
 

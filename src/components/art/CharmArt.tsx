@@ -1,12 +1,40 @@
-import type { CharmId } from "@/lib/presets/charms";
+"use client";
+import { useId } from "react";
+import type { CharmId, CharmMetal } from "@/lib/presets/charms";
+import { CHARMS } from "@/lib/presets/charms";
 import { cssColor } from "@/lib/theme/colors";
+import { COLOR_KEYS } from "@/lib/types";
 
 const K = "rgb(var(--onpastel))";
 const P = "rgb(var(--paper))";
 const c = cssColor;
 const S = { stroke: K, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
-/** Original flat charm illustrations, 64×64, ink outlines. */
+/**
+ * Metal tones, light → dark: highlight, body, shade, edge. Real-world metals,
+ * so they're fixed colours rather than theme tokens.
+ */
+const METALS: Record<CharmMetal | "steel", [string, string, string, string]> = {
+  gold: ["#FFF6CF", "#F1C850", "#B98A2A", "#6E5014"],
+  silver: ["#FFFFFF", "#C9D0DA", "#8893A0", "#4F5864"],
+  rose: ["#FFE7DF", "#EBA690", "#B66C58", "#733F32"],
+  bronze: ["#F8DAB0", "#CC8F52", "#8C582A", "#553317"],
+  steel: ["#ECEAE6", "#BDB9B2", "#86827B", "#4D4A45"],
+};
+const METAL_OF = Object.fromEntries(CHARMS.map((x) => [x.id, x.metal])) as Record<CharmId, CharmMetal>;
+
+/** Real enamel is far more saturated than the app's pastels. Fixed colours, like the metals. */
+const ENAMEL: Record<(typeof COLOR_KEYS)[number], string> = {
+  butter: "#F0BE2E", bubblegum: "#DE6A9F", sky: "#3F7ED3", sage: "#6F9A3F", coral: "#DD573C", mint: "#2CA587",
+};
+
+/** Where the jump ring attaches on each illustration (art coordinates, top edge). */
+const BAIL: Record<CharmId, [number, number]> = {
+  pen: [45, 11], campfire: [32, 11], rainbow: [32, 17], mountain: [40, 7], palette: [32, 9], snail: [30, 21],
+  broom: [44, 7], bee: [38, 12], coffee: [28, 22], moon: [44, 11], clover: [32, 14], cake: [32, 7],
+};
+
+/** Original illustrations, 64×64, ink outlines. `CharmArt` turns them into raised metal on enamel. */
 const ART: Record<CharmId, JSX.Element> = {
   pen: (
     <g {...S}>
@@ -96,6 +124,15 @@ const ART: Record<CharmId, JSX.Element> = {
       <path d="M28 36q2 2 4 0M20 34q2 2 4 0" fill="none" />
     </g>
   ),
+  clover: (
+    <g {...S}>
+      <path d="M33 34c4 8 4 16-2 24" fill="none" strokeWidth="3" />
+      {[0, 90, 180, 270].map((a) => (
+        <path key={a} d="M32 32c-9-2-14-8-12-14 2-5 8-6 12-1 4-5 10-4 12 1 2 6-3 12-12 14z" transform={`rotate(${a + 45} 32 32)`} fill={c("sage")} />
+      ))}
+      <circle cx="32" cy="32" r="3" fill={c("butter")} />
+    </g>
+  ),
   cake: (
     <g {...S}>
       <path d="M10 36h44v18H10z" fill={c("bubblegum")} />
@@ -107,10 +144,98 @@ const ART: Record<CharmId, JSX.Element> = {
   ),
 };
 
+/**
+ * A charm as a real cut-out enamel charm: the illustration itself is the
+ * pendant, cast in polished metal (a thick metal frame around the shape, metal
+ * lines between colours), with glossy domed enamel in the cells, a jump ring
+ * on top and a soft shadow underneath. Locked charms are a plain steel
+ * blank of the same shape with a padlock tag.
+ */
 export function CharmArt({ id, size = 56, locked = false }: { id: CharmId; size?: number; locked?: boolean }) {
+  const uid = useId().replace(/:/g, "");
+  const [hi, body, shade, edge] = METALS[locked ? "steel" : METAL_OF[id] ?? "gold"];
+  const g = (n: string) => `${n}-${uid}`;
+  const metal = `url(#${g("metal")})`;
+  const [bx, by] = BAIL[id];
+  const big = size > 60;
+  const css = `
+    .${g("base")} *, .${g("base")} { stroke: ${metal}; fill: ${metal}; }
+    .${g("base")} [fill="none"], .${g("base")} [fill="none"] * { fill: none; }
+    .${g("enamel")} [stroke="${K}"] { stroke: ${metal}; }
+    .${g("enamel")} [fill="${K}"] { fill: ${metal}; }
+    ${COLOR_KEYS.map((k) => `.${g("enamel")} [fill="${c(k)}"] { fill: ${ENAMEL[k]}; }`).join("\n")}
+    ${COLOR_KEYS.map((k) => `.${g("enamel")} [stroke="${c(k)}"] { stroke: ${ENAMEL[k]}; }`).join("\n")}
+    .${g("enamel")} [fill="${P}"] { fill: #FBF7EE; }
+  `;
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden style={locked ? { filter: "grayscale(1) brightness(0)", opacity: 0.18 } : undefined}>
-      {ART[id]}
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden
+      style={{ filter: `drop-shadow(0 ${big ? 5 : 2}px ${big ? 5 : 2}px rgb(0 0 0 / ${locked ? 0.2 : 0.35}))`, overflow: "visible" }}>
+      <defs>
+        <style>{css}</style>
+        {/* Polished metal: a raking light across the whole piece. */}
+        <linearGradient id={g("metal")} gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="60" y2="62">
+          <stop offset="0" stopColor={hi} /><stop offset="0.22" stopColor={body} /><stop offset="0.42" stopColor={shade} />
+          <stop offset="0.58" stopColor={hi} /><stop offset="0.78" stopColor={body} /><stop offset="1" stopColor={edge} />
+        </linearGradient>
+        {/* Domed shine: light catches the raised edges of the metal and the glassy enamel. */}
+        <filter id={g("shine")} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b" />
+          <feSpecularLighting in="b" surfaceScale="5" specularConstant="0.8" specularExponent="34" lightingColor="#fff" result="s">
+            <feDistantLight azimuth="235" elevation="55" />
+          </feSpecularLighting>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
+          <feComposite in="SourceGraphic" in2="si" operator="arithmetic" k1="0" k2="1" k3="0.6" k4="0" />
+        </filter>
+        {/* The metal blank: the shape grown outwards into a frame, lit, with a darker lower lip. */}
+        <filter id={g("plate")} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceGraphic" operator="dilate" radius="2.3" result="d" />
+          <feGaussianBlur in="d" stdDeviation="0.9" result="b" />
+          <feSpecularLighting in="b" surfaceScale="3" specularConstant="1" specularExponent="26" lightingColor="#fff" result="s">
+            <feDistantLight azimuth="235" elevation="42" />
+          </feSpecularLighting>
+          <feComposite in="s" in2="d" operator="in" result="si" />
+          <feComposite in="d" in2="si" operator="arithmetic" k1="0" k2="1" k3="0.85" k4="0" result="lit" />
+          <feOffset in="d" dx="0" dy="1.1" result="o" />
+          <feComposite in="o" in2="d" operator="out" result="lip" />
+          <feFlood floodColor={edge} floodOpacity="0.95" />
+          <feComposite in2="lip" operator="in" result="edge" />
+          <feMerge><feMergeNode in="edge" /><feMergeNode in="lit" /></feMerge>
+        </filter>
+        <filter id={g("rim")} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="0.8" result="b" />
+          <feSpecularLighting in="b" surfaceScale="2.5" specularConstant="1.1" specularExponent="30" lightingColor="#fff" result="s">
+            <feDistantLight azimuth="235" elevation="40" />
+          </feSpecularLighting>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
+          <feComposite in="SourceGraphic" in2="si" operator="arithmetic" k1="0" k2="1" k3="0.9" k4="0" result="lit" />
+          <feOffset in="SourceAlpha" dx="0" dy="0.9" result="o" />
+          <feComposite in="SourceAlpha" in2="o" operator="out" result="lip" />
+          <feFlood floodColor={edge} floodOpacity="0.9" />
+          <feComposite in2="lip" operator="in" result="edge" />
+          <feMerge><feMergeNode in="lit" /><feMergeNode in="edge" /></feMerge>
+        </filter>
+      </defs>
+      <g transform="translate(3 7.5) scale(0.9)">
+        {/* jump ring and bail */}
+        <g filter={`url(#${g("rim")})`}>
+          <circle cx={bx} cy={by - 8} r="4.6" fill="none" stroke={metal} strokeWidth="2.6" />
+          <rect x={bx - 2.2} y={by - 4.4} width="4.4" height="5.5" rx="1.6" fill={metal} />
+        </g>
+        {/* metal blank: the shape, thickened into a frame */}
+        <g className={g("base")} filter={`url(#${g("plate")})`}>{ART[id]}</g>
+        {locked ? (
+          <g transform="translate(32 40)">
+            <circle r="9.5" fill={edge} opacity="0.35" />
+            <path d="M-4.6-1.8v-3a4.6 4.6 0 0 1 9.2 0v3" fill="none" stroke={hi} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-6.6" y="-2.4" width="13.2" height="10.4" rx="2.4" fill={hi} />
+            <circle cx="0" cy="2" r="1.6" fill={edge} />
+            <path d="M0 2.6v2.6" stroke={edge} strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+        ) : (
+          /* enamel cells with metal lines, domed and glossy */
+          <g className={g("enamel")} filter={`url(#${g("shine")})`}>{ART[id]}</g>
+        )}
+      </g>
     </svg>
   );
 }
