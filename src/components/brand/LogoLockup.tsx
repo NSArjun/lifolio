@@ -6,11 +6,16 @@ import geo from "./geometry.json";
 interface Props {
   variant?: "horizontal" | "stacked";
   theme?: LogoTheme;
+  /** Wordmark size in px (horizontal) or half the mark size (stacked). */
   size?: number;
   animate?: boolean;
   showTagline?: boolean;
 }
 
+/**
+ * Horizontal: the wordmark sits inside the open bracket of the mark, its base
+ * resting on the rising sweep. Stacked: mark with its check above the name.
+ */
 export function LogoLockup({ variant = "horizontal", theme = "light", size = 40, animate, showTagline = variant === "stacked" }: Props) {
   if (variant === "stacked") {
     return (
@@ -25,10 +30,14 @@ export function LogoLockup({ variant = "horizontal", theme = "light", size = 40,
       </div>
     );
   }
+  // The name sits on a line just above the sweep, starting inside the bracket.
+  const mark = size * 2.1;
   return (
-    <div className="flex items-center gap-2.5">
-      <LogoMark size={size} theme={theme} animate={animate} />
-      <LogoWordmark theme={theme} size={size * 0.72} />
-    </div>
+    <span className="relative inline-flex items-start" style={{ height: mark, paddingRight: size * 0.1 }}>
+      <LogoMark size={mark} theme={theme} animate={animate} check={false} />
+      <span className="relative" style={{ marginLeft: -mark * 0.665, marginTop: mark * 0.232 }}>
+        <LogoWordmark theme={theme} size={size} />
+      </span>
+    </span>
   );
 }

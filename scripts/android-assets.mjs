@@ -4,16 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
+import { C, markSvg, darkMark } from "./logo-svg.mjs";
+
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const res = path.join(root, "android/app/src/main/res");
-const g = JSON.parse(fs.readFileSync(path.join(root, "src/components/brand/geometry.json"), "utf8"));
-const C = g.colors;
 
-const mark = (stroke = C.ink) => {
-  const f = g.full;
-  return `<g fill="none" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${f.ring}"/><path d="${f.stem}"/><path d="${f.leafLeft}" fill="${C.sage}"/><path d="${f.leafRight}" fill="${C.butter}"/></g>`;
-};
 const svg = (body, w = 108, h = 108) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 const write = async (s, w, h, file) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -21,12 +16,12 @@ const write = async (s, w, h, file) => {
 };
 
 // Adaptive icon (API 26+): the mark sits inside the 66dp safe zone of a 108dp canvas.
-const foreground = svg(`<g transform="translate(26 26) scale(0.875)">${mark()}</g>`);
+const foreground = svg(`<g transform="translate(29 27.5) scale(0.82)">${darkMark()}</g>`);
 // Legacy square and round icons for older launchers.
-const legacy = svg(`<rect x="6" y="6" width="96" height="96" rx="22" fill="${C.bubblegum}" stroke="${C.ink}" stroke-width="4"/>
-  <g transform="translate(22 22) scale(1)">${mark()}</g>`);
-const round = svg(`<circle cx="54" cy="54" r="48" fill="${C.bubblegum}" stroke="${C.ink}" stroke-width="4"/>
-  <g transform="translate(22 22) scale(1)">${mark()}</g>`);
+const legacy = svg(`<rect x="4" y="4" width="100" height="100" rx="24" fill="${C.ink}"/>
+  <g transform="translate(22 20) scale(1.02)">${darkMark()}</g>`);
+const round = svg(`<circle cx="54" cy="54" r="50" fill="${C.ink}"/>
+  <g transform="translate(25 23) scale(0.92)">${darkMark()}</g>`);
 
 const DENSITY = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [d, k] of Object.entries(DENSITY)) {
@@ -36,13 +31,13 @@ for (const [d, k] of Object.entries(DENSITY)) {
   await write(round, 48 * k, 48 * k, path.join(dir, "ic_launcher_round.png"));
 }
 fs.writeFileSync(path.join(res, "values/ic_launcher_background.xml"),
-  `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${C.bubblegum}</color>\n</resources>\n`);
+  `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${C.ink}</color>\n</resources>\n`);
 
 // Splash: the mark on cream, centred, for every orientation/density Capacitor ships.
 const CREAM = "#FBF5E6";
 const splash = (w, h) => {
   const s = Math.min(w, h) * 0.28;
-  return svg(`<rect width="${w}" height="${h}" fill="${CREAM}"/><g transform="translate(${(w - s) / 2} ${(h - s) / 2}) scale(${s / 64})">${mark()}</g>`, w, h);
+  return svg(`<rect width="${w}" height="${h}" fill="${CREAM}"/><g transform="translate(${(w - s) / 2} ${(h - s) / 2}) scale(${s / 64})">${markSvg()}</g>`, w, h);
 };
 for (const dir of fs.readdirSync(res).filter((d) => d.startsWith("drawable"))) {
   const file = path.join(res, dir, "splash.png");

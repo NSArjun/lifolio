@@ -6,48 +6,33 @@ import sharp from "sharp";
 import wawoff2 from "wawoff2";
 import opentype from "opentype.js";
 
+import { C, markSvg, darkMark } from "./logo-svg.mjs";
+
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const g = JSON.parse(fs.readFileSync(path.join(root, "src/components/brand/geometry.json"), "utf8"));
-const C = g.colors;
 const out = (p) => path.join(root, "public", p);
 fs.mkdirSync(out("icons"), { recursive: true });
 
-const mark = (variant = "full", stroke = C.ink, width) => {
-  const f = g[variant];
-  return `<g fill="none" stroke="${stroke}" stroke-width="${width ?? f.stroke}" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${f.ring}"/><path d="${f.stem}"/>
-    ${f.leafLeft ? `<path d="${f.leafLeft}" fill="${C.sage}"/>` : ""}
-    <path d="${f.leafRight}" fill="${C.butter}"/></g>`;
-};
-
-/** Rounded-square bubblegum container (radius 22%), ink outline, hard 3px shadow. */
-const appIcon = (variant, { maskable = false } = {}) => {
-  if (maskable) {
-    // Full-bleed for maskable: content within the 80% safe zone.
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${C.bubblegum}"/>
-      <g transform="translate(11 11) scale(0.66)">${mark(variant, C.ink, 3.2)}</g></svg>`;
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-    <rect x="4.5" y="4.5" width="57" height="57" rx="12.5" fill="${C.ink}"/>
-    <rect x="1.5" y="1.5" width="57" height="57" rx="12.5" fill="${C.bubblegum}" stroke="${C.ink}" stroke-width="2.5"/>
-    <g transform="translate(5 5) scale(0.78)">${mark(variant, C.ink, 3.2)}</g></svg>`;
-};
+/** Ink rounded-square tile (radius 23%) with the cream/butter mark. */
+const appIcon = ({ maskable = false } = {}) => maskable
+  // Full-bleed for maskable: content within the 80% safe zone.
+  ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${C.ink}"/>
+      <g transform="translate(13 12) scale(0.62)">${darkMark()}</g></svg>`
+  : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="15" fill="${C.ink}"/>
+      <g transform="translate(9.5 8.5) scale(0.74)">${darkMark()}</g></svg>`;
 
 const png = (svg, size, file) => sharp(Buffer.from(svg), { density: 600 }).resize(size, size).png().toFile(out(file));
 
-// Favicon: small, simplified mark (thicker stroke, single leaf) for 16/32px.
-const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="${C.bubblegum}" stroke="${C.ink}" stroke-width="3"/>
-  <g transform="translate(7 7) scale(0.78)">${mark("small")}</g></svg>`;
+// Favicon: the same tile; the mark is solid enough to read at 16px.
+const favSvg = appIcon();
 fs.writeFileSync(out("favicon.svg"), favSvg);
 await png(favSvg, 32, "icons/favicon-32.png");
 await png(favSvg, 16, "icons/favicon-16.png");
-await png(appIcon("full"), 180, "icons/apple-touch-icon.png");
-await png(appIcon("full"), 192, "icons/icon-192.png");
-await png(appIcon("full"), 512, "icons/icon-512.png");
-await png(appIcon("full", { maskable: true }), 192, "icons/maskable-192.png");
-await png(appIcon("full", { maskable: true }), 512, "icons/maskable-512.png");
-fs.writeFileSync(out("icons/logo-mark.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${mark("full")}</svg>`);
+await png(appIcon(), 180, "icons/apple-touch-icon.png");
+await png(appIcon(), 192, "icons/icon-192.png");
+await png(appIcon(), 512, "icons/icon-512.png");
+await png(appIcon({ maskable: true }), 192, "icons/maskable-192.png");
+await png(appIcon({ maskable: true }), 512, "icons/maskable-512.png");
+fs.writeFileSync(out("icons/logo-mark.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${markSvg()}</svg>`);
 
 // OG image: stacked lockup on dotted cream.
 const fontFile = (pkg, file) => path.join(root, "node_modules/@fontsource", pkg, "files", file);
@@ -86,7 +71,7 @@ const tag = textPath(body, "Becoming a better version of yourself.", 34, W / 2, 
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.3" fill="${C.ink}" fill-opacity="0.1"/></pattern></defs>
   <rect width="${W}" height="${H}" fill="${C.cream}"/><rect width="${W}" height="${H}" fill="url(#dots)"/>
-  <g transform="translate(${W / 2 - 104} 44) scale(3.25)">${mark("full", C.ink, 2.8)}</g>
+  <g transform="translate(${W / 2 - 104} 44) scale(3.25)">${markSvg()}</g>
   <path d="${word.d}" fill="${C.ink}"/>${iDots}
   <path d="${tag.d}" fill="${C.ink}" fill-opacity="0.72"/>
 </svg>`;
