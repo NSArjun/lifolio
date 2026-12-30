@@ -11,6 +11,7 @@ import type { Habit } from "@/lib/types";
 import { WeekTable } from "./WeekTable";
 import { HabitCard } from "./HabitCard";
 import { HabitEditor } from "./HabitEditor";
+import { HabitInsights } from "./HabitInsights";
 
 export function HabitsView() {
   const habits = useStore((s) => s.habits);
@@ -34,6 +35,7 @@ export function HabitsView() {
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {active.map((h, i) => <HabitCard key={h.id} habit={h} index={i} today={today} onEdit={() => setEditor({ open: true, editing: h })} />)}
           </div>
+          <HabitInsights habits={active} today={today} />
         </div>
       )}
       {unused.length > 0 && (
