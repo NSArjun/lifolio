@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, title: "Lifolio", statusBarStyle: "default" },
   openGraph: { title: "lifolio", description: TAGLINE, images: [{ url: "/og.png", width: 1200, height: 630 }] },
-  metadataBase: new URL("https://lifolio.app"),
+  metadataBase: new URL("https://lifolio-one.vercel.app"),
 };
 
 export const viewport: Viewport = {

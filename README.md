@@ -8,7 +8,7 @@
 
 A planner, habit tracker, journal and year-in-review in one calm, playful app, on the web and on Android.
 
-[**Open the web app**](#live-app) · [**Download the Android APK**](https://github.com/nsarjun/lifolio/releases/latest) · [Report a bug](https://github.com/nsarjun/lifolio/issues)
+[**Open the web app**](https://lifolio-one.vercel.app) · [**Download the Android APK**](https://github.com/nsarjun/lifolio/releases/latest) · [Report a bug](https://github.com/nsarjun/lifolio/issues)
 
 ![Lifolio home](docs/screenshots/home.png)
 
@@ -79,7 +79,7 @@ Open the web app in Chrome, Edge or Safari and choose **Install** or **Add to Ho
 
 ## Live app
 
-**Web:** https://lifolio.vercel.app
+**Web:** https://lifolio-one.vercel.app
 
 ---
 
