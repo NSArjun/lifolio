@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/Toaster";
 import { ThemeApplier } from "./ThemeApplier";
 import { Rail } from "./Rail";
 import { BottomBar } from "./BottomBar";
+import { MobileTopBar } from "./MobileTopBar";
 import { MoreSheet } from "./MoreSheet";
 import { Splash } from "./Splash";
 import { GlobalLayer } from "./GlobalLayer";
@@ -46,7 +47,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             Skip to content
           </a>
           <Rail />
-          <main id="main" className="print-full mx-auto w-full max-w-[1480px] px-4 pb-32 pt-6 md:pb-12 md:pl-[124px] md:pr-8 md:pt-8">
+          <MobileTopBar />
+          <main id="main" className="print-full w-full px-4 pb-32 pt-5 md:pb-12 md:pl-[132px] md:pr-8 md:pt-8 2xl:pr-10">
             {children}
           </main>
           <BottomBar />
