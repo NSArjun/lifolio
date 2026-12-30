@@ -42,9 +42,10 @@ describe("tracker engine", () => {
 });
 
 describe("quote of the day", () => {
-  it("ships 60+ originals and is deterministic per date", () => {
-    expect(BUILTIN_QUOTES.filter((q) => q.source === "lifolio").length).toBeGreaterThanOrEqual(60);
-    const pool = getQuotePool(BUILTIN_QUOTES, ["lifolio", "classic"], []);
+  it("ships 15 attributed quotes and is deterministic per date", () => {
+    expect(BUILTIN_QUOTES).toHaveLength(15);
+    expect(BUILTIN_QUOTES.every((q) => q.author && q.author !== "Lifolio")).toBe(true);
+    const pool = getQuotePool(BUILTIN_QUOTES, ["classic"], []);
     expect(getQuoteOfDay(pool, "2027-03-01").quote).toEqual(getQuoteOfDay(pool, "2027-03-01").quote);
     const days = new Set(["2027-03-01", "2027-03-02", "2027-03-03", "2027-03-04"].map((d) => getQuoteOfDay(pool, d).index));
     expect(days.size).toBeGreaterThan(1);
@@ -52,6 +53,6 @@ describe("quote of the day", () => {
 
   it("falls back when favourites are empty", () => {
     expect(getQuotePool(BUILTIN_QUOTES, ["favorites"], []).length).toBe(BUILTIN_QUOTES.length);
-    expect(getQuotePool(BUILTIN_QUOTES, ["favorites"], ["lf-1"]).map((q) => q.id)).toEqual(["lf-1"]);
+    expect(getQuotePool(BUILTIN_QUOTES, ["favorites"], ["cl-1"]).map((q) => q.id)).toEqual(["cl-1"]);
   });
 });

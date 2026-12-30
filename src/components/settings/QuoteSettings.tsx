@@ -11,14 +11,14 @@ import { Segmented } from "@/components/ui/Controls";
 import { Section } from "./Section";
 
 const SOURCES: { id: QuoteSource; label: string }[] = [
-  { id: "lifolio", label: "Lifolio originals" }, { id: "classic", label: "Classics" }, { id: "mine", label: "Mine" }, { id: "favorites", label: "Favourites only" },
+  { id: "classic", label: "Built-in (15)" }, { id: "mine", label: "Mine" }, { id: "favorites", label: "Favourites only" },
 ];
 
 export function QuoteSettings() {
   const s = useStore();
   const [text, setText] = useState("");
   const [author, setAuthor] = useState("");
-  const [view, setView] = useState<"mine" | "lifolio" | "classic">("mine");
+  const [view, setView] = useState<"mine" | "classic">("mine");
   const list = useMemo(() => (view === "mine" ? s.quotes : BUILTIN_QUOTES.filter((q) => q.source === view)), [view, s.quotes]);
   const sources = s.settings.quoteSources;
 
@@ -46,7 +46,7 @@ export function QuoteSettings() {
         <input className="input" placeholder="Who said it?" value={author} onChange={(e) => setAuthor(e.target.value)} aria-label="Quote author" />
         <Button type="submit" variant="ink" icon={<Plus size={15} />}>Add quote</Button>
       </form>
-      <Segmented label="Quote list" size="sm" value={view} onChange={setView} options={[{ value: "mine", label: `Mine (${s.quotes.length})` }, { value: "lifolio", label: "Originals" }, { value: "classic", label: "Classics" }]} />
+      <Segmented label="Quote list" size="sm" value={view} onChange={setView} options={[{ value: "mine", label: `Mine (${s.quotes.length})` }, { value: "classic", label: `Built-in (${BUILTIN_QUOTES.length})` }]} />
       <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
         {!list.length && <li className="text-hand text-xl text-muted">No quotes of your own yet.</li>}
         {list.map((q) => {

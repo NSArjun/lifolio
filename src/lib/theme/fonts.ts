@@ -28,3 +28,13 @@ export const hand = localFont({
   variable: "--font-hand",
   display: "swap",
 });
+
+/** Journal handwriting: slanted like the quotes' Caveat, but built for reading whole paragraphs. */
+export const journal = localFont({
+  src: [
+    { path: "../../../node_modules/@fontsource/kalam/files/kalam-latin-400-normal.woff2", weight: "400" },
+    { path: "../../../node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-journal",
+  display: "swap",
+});

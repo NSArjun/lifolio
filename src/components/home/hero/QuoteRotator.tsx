@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Heart, Shuffle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/store";
-import { BUILTIN_QUOTES, NIGHT_QUOTE } from "@/lib/presets/quotes";
+import { BUILTIN_QUOTES } from "@/lib/presets/quotes";
 import { getQuoteOfDay, getQuotePool } from "@/lib/selectors";
 import { useAnimationLevel } from "@/lib/hooks/useAnimationLevel";
 import { dist, dur, EASE } from "@/lib/motion";
@@ -12,7 +12,7 @@ import type { ISODate } from "@/lib/types";
 const ctrl = "rounded-full border-2 border-line bg-paper p-1 transition-transform hover:-translate-y-px active:translate-y-px";
 
 /** Quote of the day, then a gentle rotation (crossfade + slight slide). Hover pauses. */
-export function QuoteRotator({ date, night }: { date: ISODate; night: boolean }) {
+export function QuoteRotator({ date }: { date: ISODate; night?: boolean }) {
   const level = useAnimationLevel();
   const mine = useStore((s) => s.quotes);
   const favorites = useStore((s) => s.favoriteQuotes);
@@ -23,19 +23,18 @@ export function QuoteRotator({ date, night }: { date: ISODate; night: boolean })
   const start = getQuoteOfDay(pool, date).index;
   const [offset, setOffset] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [showNight, setShowNight] = useState(night);
 
   useEffect(() => { setOffset(0); }, [date, pool.length]);
   useEffect(() => {
     if (paused || pool.length < 2) return;
-    const t = setInterval(() => { setShowNight(false); setOffset((o) => o + 1); }, Math.max(4, seconds) * 1000);
+    const t = setInterval(() => setOffset((o) => o + 1), Math.max(4, seconds) * 1000);
     return () => clearInterval(t);
   }, [paused, seconds, pool.length]);
 
-  const q = showNight ? NIGHT_QUOTE : pool[(start + offset) % Math.max(1, pool.length)];
+  const q = pool[(start + offset) % Math.max(1, pool.length)];
   if (!q) return null;
   const fav = favorites.includes(q.id);
-  const step = (n: number) => { setShowNight(false); setOffset((o) => (o + n + pool.length) % pool.length); };
+  const step = (n: number) => setOffset((o) => (o + n + pool.length) % pool.length);
 
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
@@ -57,11 +56,9 @@ export function QuoteRotator({ date, night }: { date: ISODate; night: boolean })
         <button type="button" className={ctrl} aria-label="Previous quote" onClick={() => step(-1)}><ChevronLeft size={14} strokeWidth={2.5} /></button>
         <button type="button" className={ctrl} aria-label="Next quote" onClick={() => step(1)}><ChevronRight size={14} strokeWidth={2.5} /></button>
         <button type="button" className={ctrl} aria-label="Shuffle quote" onClick={() => step(1 + Math.floor(Math.random() * Math.max(1, pool.length - 1)))}><Shuffle size={14} strokeWidth={2.5} /></button>
-        {q.id !== NIGHT_QUOTE.id && (
-          <button type="button" className={ctrl} aria-label={fav ? "Unfavourite quote" : "Favourite quote"} aria-pressed={fav} onClick={() => toggleFav(q.id)}>
-            <Heart size={14} strokeWidth={2.5} className={fav ? "fill-bubblegum" : ""} />
-          </button>
-        )}
+        <button type="button" className={ctrl} aria-label={fav ? "Unfavourite quote" : "Favourite quote"} aria-pressed={fav} onClick={() => toggleFav(q.id)}>
+          <Heart size={14} strokeWidth={2.5} className={fav ? "fill-bubblegum" : ""} />
+        </button>
       </div>
     </div>
   );

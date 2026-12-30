@@ -6,16 +6,57 @@ import { useStore } from "@/store";
 import { toastDeleted } from "@/store/ui";
 import { useImageURL } from "@/lib/images";
 import { useFreeTransform } from "@/lib/hooks/useFreeTransform";
-import { BG } from "@/lib/theme/colors";
+import { BG, BG_DEEP, BG_SOFT, TEXT_DEEP } from "@/lib/theme/colors";
 import { CharmArt } from "@/components/art/CharmArt";
 import { TapeStrip } from "@/components/art/TapeStrip";
-import type { CharmId, TapeId } from "@/lib/presets/charms";
+import type { CharmId, StickerId, TapeId } from "@/lib/presets/charms";
+import { StickerArt } from "@/components/art/StickerArt";
+import { DecorArt, type DecorId } from "@/components/art/DecorArt";
+
+function Word({ item }: { item: VisionItem }) {
+  const color = item.color ?? "butter";
+  switch (item.variant) {
+    case "script":
+      return <span className="block whitespace-nowrap px-1 font-hand text-5xl font-bold leading-none text-ink [-webkit-text-stroke:7px_rgb(var(--paper))] [paint-order:stroke_fill]">{item.text}</span>;
+    case "label":
+      return (
+        <span className={clsx("block whitespace-nowrap rounded-[3px] px-3 py-1 font-display text-lg font-extrabold uppercase tracking-[0.22em] text-cream shadow-hard-xs", BG_DEEP[color] ?? "bg-ink")}
+          style={{ textShadow: "0 1px 0 rgb(255 255 255 / 0.35), 0 -1px 0 rgb(0 0 0 / 0.35)", backgroundImage: "linear-gradient(rgb(255 255 255 / 0.18), transparent 45%, rgb(0 0 0 / 0.12))" }}>
+          {item.text}
+        </span>
+      );
+    case "torn":
+      return (
+        <span className="block" style={{ filter: "drop-shadow(2px 3px 2px rgb(0 0 0 / 0.25))" }}>
+          <span className="torn-paper relative block whitespace-nowrap bg-paper px-6 py-3 font-journal text-2xl text-ink">
+            <span className={clsx("absolute inset-0", BG_SOFT[color])} aria-hidden />
+            <span className="relative">{item.text}</span>
+          </span>
+        </span>
+      );
+    case "stamp":
+      return (
+        <span className={clsx("block whitespace-nowrap rounded-md border-[3px] border-double border-current bg-paper/75 px-3 py-1 font-display text-2xl font-extrabold uppercase tracking-widest", TEXT_DEEP[color === "butter" ? "coral" : color])}
+          style={{ WebkitMaskImage: "radial-gradient(circle at 30% 40%, #000 60%, rgb(0 0 0 / 0.75))" }}>
+          {item.text}
+        </span>
+      );
+    default:
+      return (
+        <span className={clsx("block whitespace-nowrap rounded-2xl border-2 border-line px-4 py-2 font-display text-2xl font-extrabold shadow-hard-sm on-pastel", BG[color])}>
+          {item.text}
+        </span>
+      );
+  }
+}
 
 function Face({ item }: { item: VisionItem }) {
   const url = useImageURL(item.kind === "photo" ? item.imageKey : undefined);
   if (item.kind === "photo")
     return (
-      <div className="w-44 rounded-sm border-2 border-line bg-paper p-2 pb-7 shadow-hard-sm">
+      <div className="relative w-44 rounded-sm border-2 border-line bg-paper p-2 pb-7 shadow-hard-sm">
+        <span className="absolute -left-5 -top-2 -rotate-[32deg]" aria-hidden><TapeStrip id="plain" width={58} height={16} /></span>
+        <span className="absolute -right-5 -top-2 rotate-[32deg]" aria-hidden><TapeStrip id="plain" width={58} height={16} /></span>
         {/* eslint-disable-next-line @next/next/no-img-element -- local blob: URL from IndexedDB, nothing for next/image to optimise */}
         {url ? <img src={url} alt={item.text || "Vision photo"} draggable={false} className="aspect-square w-full border-2 border-line object-cover" />
           : <div className="aspect-square w-full border-2 border-dashed border-line bg-cream" />}
@@ -23,12 +64,18 @@ function Face({ item }: { item: VisionItem }) {
       </div>
     );
   if (item.kind === "tape") return <TapeStrip id={(item.ref ?? "plain") as TapeId} width={140} height={30} />;
-  if (item.kind === "charm") return <CharmArt id={item.ref as CharmId} size={72} />;
-  return (
-    <span className={clsx("block whitespace-nowrap rounded-2xl border-2 border-line px-4 py-2 font-display text-2xl font-extrabold shadow-hard-sm on-pastel", BG[item.color ?? "butter"])}>
-      {item.text}
-    </span>
-  );
+  if (item.kind === "charm") return <CharmArt id={item.ref as CharmId} size={80} />;
+  if (item.kind === "sticker") return <StickerArt id={(item.ref ?? "star") as StickerId} size={76} />;
+  if (item.kind === "decor") return <DecorArt id={(item.ref ?? "sparkle") as DecorId} height={item.ref === "pin" ? 48 : 64} />;
+  if (item.kind === "note")
+    return (
+      <div className={clsx("relative w-40 px-3.5 pb-4 pt-6 font-journal text-xl leading-7 text-ink on-pastel", BG[item.color ?? "butter"])}
+        style={{ boxShadow: "1px 2px 0 rgb(0 0 0 / 0.08), 4px 10px 12px -6px rgb(0 0 0 / 0.35)", borderBottomRightRadius: "18px 6px" }}>
+        <span className="absolute inset-x-0 top-0 h-4 bg-ink/10" aria-hidden />
+        <p className="whitespace-pre-wrap break-words">{item.text}</p>
+      </div>
+    );
+  return <Word item={item} />;
 }
 
 const tool = "grid h-8 w-8 place-items-center rounded-full border-2 border-line bg-paper shadow-hard-xs hover:bg-butter";
