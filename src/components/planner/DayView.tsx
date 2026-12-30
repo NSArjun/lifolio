@@ -1,12 +1,13 @@
 "use client";
 import clsx from "clsx";
+import { labelChip } from "@/lib/theme/labels";
 import { format } from "date-fns";
 import { useState } from "react";
 import type { ISODate, Task } from "@/lib/types";
 import { useStore } from "@/store";
 import { useNow } from "@/lib/hooks/useNow";
 import { formatHour, formatTime, fromISO, hhmmOf, minutesOf, todayISO } from "@/lib/date";
-import { getDayLabels, getEventsForDate, getTodosForDate, isTaskDone } from "@/lib/selectors";
+import { effectiveRegion, getDayLabels, getEventsForDate, getTodosForDate, isTaskDone } from "@/lib/selectors";
 import { BG } from "@/lib/theme/colors";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { InlineAdd } from "@/components/tasks/InlineAdd";
@@ -16,7 +17,7 @@ const ROW = 56; // px per hour
 /** Hourly vertical schedule + to-dos + the day's note. */
 export function DayView({ date, onOpen }: { date: ISODate; onOpen: (t: Task) => void }) {
   const now = useNow();
-  const { timelineStart: a, timelineEnd: b, timeFormat, holidayRegion } = useStore((s) => s.settings);
+  const { timelineStart: a, timelineEnd: b, timeFormat, holidayRegion, calendarStyle } = useStore((s) => s.settings);
   const tasks = useStore((s) => s.tasks);
   const categories = useStore((s) => s.categories);
   const special = useStore((s) => s.specialDates);
@@ -27,7 +28,7 @@ export function DayView({ date, onOpen }: { date: ISODate; onOpen: (t: Task) => 
   const [title, setTitle] = useState("");
   const events = getEventsForDate(tasks, date);
   const todos = getTodosForDate(tasks, date);
-  const labels = getDayLabels(date, special, holidayRegion);
+  const labels = getDayLabels(date, special, effectiveRegion({ calendarStyle, holidayRegion }));
   const hours = Array.from({ length: b - a }, (_, i) => a + i);
   const top = (min: number) => ((min - a * 60) / 60) * ROW;
   const isToday = date === todayISO(now);
@@ -48,7 +49,7 @@ export function DayView({ date, onOpen }: { date: ISODate; onOpen: (t: Task) => 
             <p className="text-lg font-bold">{format(fromISO(date), "EEEE")}</p>
             <p className="text-sm text-muted">{format(fromISO(date), "MMMM yyyy")}</p>
           </div>
-          {labels.map((l) => <span key={l.label} className={clsx("mb-1 rounded-full border-2 border-line px-2.5 text-xs font-bold on-pastel", BG[l.color])}>{l.label}</span>)}
+          {labels.map((l) => <span key={l.label} className={clsx("mb-1 rounded-full border-[1.5px] px-2.5 text-xs font-bold", labelChip(l.kind, l.color))}>{l.label}</span>)}
         </header>
         <div className="relative" style={{ height: hours.length * ROW }}>
           {hours.map((h) => (

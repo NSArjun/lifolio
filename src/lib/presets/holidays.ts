@@ -8,6 +8,50 @@ type Rule =
 
 export interface HolidayRegion { id: string; name: string; rules: Rule[] }
 
+/** "public" = a day off (gazetted); "festival" = a festival or restricted holiday worth marking. */
+export type HolidayKind = "public" | "festival";
+
+/**
+ * Exact dates for years whose moveable holidays are known, keyed by region then year.
+ * India 2027: the 17 gazetted holidays from Department of Personnel & Training O.M.
+ * F.No. 12/2/2023-JCA (16 July 2026), Annexure I (Delhi/New Delhi), plus ten widely
+ * observed festivals from its Annexure II (restricted holidays). Moon-dependent dates
+ * (Id, Muharram, Milad) can shift by a day.
+ */
+const YEAR_TABLES: Record<string, Record<number, [md: string, label: string, kind: HolidayKind][]>> = {
+  in: {
+    2027: [
+      ["01-14", "Makar Sankranti / Pongal", "festival"],
+      ["01-26", "Republic Day", "public"],
+      ["03-06", "Maha Shivratri", "festival"],
+      ["03-10", "Id-ul-Fitr", "public"],
+      ["03-23", "Holi", "public"],
+      ["03-26", "Good Friday", "public"],
+      ["04-07", "Ugadi / Gudi Padwa", "festival"],
+      ["04-14", "Vaisakhi / Vishu", "festival"],
+      ["04-15", "Ram Navami", "public"],
+      ["04-19", "Mahavir Jayanti", "public"],
+      ["05-17", "Id-ul-Zuha (Bakrid)", "public"],
+      ["05-20", "Buddha Purnima", "public"],
+      ["06-16", "Muharram", "public"],
+      ["08-15", "Independence Day", "public"],
+      ["08-15", "Milad-un-Nabi", "public"],
+      ["08-17", "Raksha Bandhan", "festival"],
+      ["08-25", "Janmashtami", "public"],
+      ["09-04", "Ganesh Chaturthi", "festival"],
+      ["09-12", "Onam", "festival"],
+      ["10-02", "Gandhi Jayanti", "public"],
+      ["10-09", "Dussehra", "public"],
+      ["10-29", "Diwali", "public"],
+      ["10-31", "Bhai Dooj", "festival"],
+      ["11-04", "Chhath Puja", "festival"],
+      ["11-14", "Guru Nanak Jayanti", "public"],
+      ["12-24", "Christmas Eve", "festival"],
+      ["12-25", "Christmas Day", "public"],
+    ],
+  },
+};
+
 export const HOLIDAY_REGIONS: HolidayRegion[] = [
   { id: "none", name: "No holidays", rules: [] },
   {
@@ -44,7 +88,7 @@ export const HOLIDAY_REGIONS: HolidayRegion[] = [
     ],
   },
   {
-    id: "in", name: "India (fixed-date)", rules: [
+    id: "in", name: "India", rules: [
       { kind: "fixed", md: "01-01", label: "New Year's Day" },
       { kind: "fixed", md: "01-26", label: "Republic Day" },
       { kind: "fixed", md: "08-15", label: "Independence Day" },
@@ -100,9 +144,16 @@ function nthWeekday(year: number, month: number, weekday: number, n: number): Da
   return addDays(d, 7 * (n - 1));
 }
 
-export interface ResolvedHoliday { date: string; label: string; color: ColorKey }
+export interface ResolvedHoliday { date: string; label: string; color: ColorKey; kind: HolidayKind }
+
+export const HOLIDAY_COLOR: Record<HolidayKind, ColorKey> = { public: "coral", festival: "butter" };
+
+/** Whether `holidaysFor` has exact (moveable-date) holidays for this region and year. */
+export const hasExactHolidays = (regionId: string, year: number) => !!YEAR_TABLES[regionId]?.[year];
 
 export function holidaysFor(regionId: string, year: number): ResolvedHoliday[] {
+  const table = YEAR_TABLES[regionId]?.[year];
+  if (table) return table.map(([md, label, kind]) => ({ date: `${year}-${md}`, label, kind, color: HOLIDAY_COLOR[kind] }));
   const region = HOLIDAY_REGIONS.find((r) => r.id === regionId);
   if (!region) return [];
   return region.rules
@@ -113,7 +164,8 @@ export function holidaysFor(regionId: string, year: number): ResolvedHoliday[] {
         d = setDate(new Date(year, m - 1, 1), day);
       } else if (r.kind === "nth") d = nthWeekday(year, r.month, r.weekday, r.n);
       else d = addDays(easterSunday(year), r.offset);
-      return { date: format(d, "yyyy-MM-dd"), label: r.label, color: "butter" as ColorKey };
+      const kind: HolidayKind = regionId === "in" ? "public" : "festival";
+      return { date: format(d, "yyyy-MM-dd"), label: r.label, kind, color: HOLIDAY_COLOR[kind] };
     })
     .sort((a, b) => a.date.localeCompare(b.date));
 }

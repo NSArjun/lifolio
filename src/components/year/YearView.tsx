@@ -6,19 +6,21 @@ import type { ColorKey, ISODate } from "@/lib/types";
 import { useStore } from "@/store";
 import { useToday } from "@/lib/hooks/useNow";
 import { addDaysISO, fromISO, MONTH_SHORT, yearProgress } from "@/lib/date";
-import { getStepsForMonth, getTasksForDate, getYearLabels } from "@/lib/selectors";
+import { effectiveRegion, getStepsForMonth, getTasksForDate, getYearLabels, isWeekendISO } from "@/lib/selectors";
+import { hasExactHolidays } from "@/lib/presets/holidays";
 import { BG } from "@/lib/theme/colors";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { ProgressBar } from "@/components/ui/ProgressRing";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { MiniMonth } from "./MiniMonth";
+import { MiniMonth, type MiniLabel } from "./MiniMonth";
 import { NewYearPaper } from "./NewYearPaper";
 
 export function YearView() {
   const today = useToday();
   const year = useStore((s) => s.settings.focusYear);
   const weekStart = useStore((s) => s.settings.weekStartsOn);
-  const region = useStore((s) => s.settings.holidayRegion);
+  const region = useStore((s) => effectiveRegion(s.settings));
+  const indian = useStore((s) => s.settings.calendarStyle === "indian");
   const tasks = useStore((s) => s.tasks);
   const special = useStore((s) => s.specialDates);
   const goals = useStore((s) => s.goals);
@@ -34,10 +36,16 @@ export function YearView() {
   }, [tasks, year]);
   const keyDates = useMemo(() => getYearLabels(year, special, region), [year, special, region]);
   const labels = useMemo(() => {
-    const out: Record<ISODate, { color: ColorKey; label: string }> = {};
-    for (const k of keyDates) out[k.date] ??= { color: k.color, label: k.label };
+    const out: Record<ISODate, MiniLabel> = {};
+    for (const k of keyDates) out[k.date] ??= { color: k.color, label: k.label, kind: k.kind === "holiday" || k.kind === "festival" ? k.kind : "special" };
     return out;
   }, [keyDates]);
+  const offDays = useMemo(() => {
+    let weekend = 0;
+    for (let d = `${year}-01-01`; d.startsWith(String(year)); d = addDaysISO(d, 1)) if (isWeekendISO(d)) weekend++;
+    const gazetted = keyDates.filter((k) => k.kind === "holiday");
+    return { weekend, publicDays: gazetted.length, onWeekend: gazetted.filter((k) => isWeekendISO(k.date)).length, festivals: keyDates.filter((k) => k.kind === "festival").length };
+  }, [keyDates, year]);
   const progress = yearProgress(today, year);
   const started = today >= `${year}-01-01`;
   const daysToGo = Math.max(0, Math.round((fromISO(`${year}-01-01`).getTime() - fromISO(today).getTime()) / 86_400_000));
@@ -50,9 +58,19 @@ export function YearView() {
         <p className="mb-1 text-sm font-bold">{started ? `${Math.round(progress * 100)}% of ${year} lived` : `${daysToGo} ${daysToGo === 1 ? "day" : "days"} until ${year} begins`}</p>
         <ProgressBar value={progress} color="coral" label={`${year} progress`} />
       </div>
+      {indian && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border-2 border-line bg-card px-4 py-2.5 text-xs font-bold shadow-hard-sm" aria-label="Calendar legend">
+          <span className="font-display text-sm font-extrabold">Indian calendar</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-4 w-4 rounded-full bg-coral/[0.08] ring-1 ring-coral-deep/30" />Weekend · {offDays.weekend}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-4 w-4 rounded-full bg-coral/30" />Gazetted holiday · {offDays.publicDays}</span>
+          {offDays.festivals > 0 && <span className="inline-flex items-center gap-1.5"><span className="h-4 w-4 rounded-full bg-butter/40 ring-1 ring-inset ring-butter-deep/45" />Festival · {offDays.festivals}</span>}
+          {offDays.onWeekend > 0 && <span className="text-muted">{offDays.onWeekend} holidays fall on a weekend this year</span>}
+          {!hasExactHolidays("in", year) && <span className="text-muted">Exact holiday dates for {year} aren&apos;t loaded yet; showing fixed national holidays.</span>}
+        </div>
+      )}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {MONTH_SHORT.map((_, m) => <MiniMonth key={m} year={year} month={m} weekStart={weekStart} today={today} dots={dots} labels={labels} />)}
+          {MONTH_SHORT.map((_, m) => <MiniMonth key={m} year={year} month={m} weekStart={weekStart} today={today} dots={dots} labels={labels} weekends={indian} />)}
         </div>
         <aside className="space-y-4">
           <section className="rounded-card border-2 border-line bg-card p-4 shadow-hard" aria-label="Key dates">

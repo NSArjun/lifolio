@@ -1,11 +1,12 @@
 "use client";
 import clsx from "clsx";
+import { labelChip } from "@/lib/theme/labels";
 import { addDays, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from "date-fns";
 import { useState } from "react";
 import type { ISODate, Task } from "@/lib/types";
 import { useStore } from "@/store";
 import { formatTime, fromISO, orderedWeekdays, toISO, WEEKDAY_SHORT } from "@/lib/date";
-import { getDayLabels, getStepsForMonth, getTasksForDate, isTaskDone } from "@/lib/selectors";
+import { effectiveRegion, getDayLabels, getStepsForMonth, getTasksForDate, isTaskDone } from "@/lib/selectors";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { BG } from "@/lib/theme/colors";
 
@@ -13,7 +14,7 @@ const MAX = 3;
 
 /** Calendar grid: chips per day, today circled, "+n more" popover, click a date for Day view. */
 export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODate; today: ISODate; onOpen: (t: Task) => void; onOpenDay: (d: ISODate) => void }) {
-  const { weekStartsOn, timeFormat, holidayRegion, focusYear } = useStore((s) => s.settings);
+  const { weekStartsOn, timeFormat, holidayRegion, calendarStyle, focusYear } = useStore((s) => s.settings);
   const tasks = useStore((s) => s.tasks);
   const categories = useStore((s) => s.categories);
   const special = useStore((s) => s.specialDates);
@@ -57,7 +58,7 @@ export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODat
       <div className="grid grid-cols-7">
         {days.map((d, i) => {
           const list = getTasksForDate(tasks, d);
-          const labels = getDayLabels(d, special, holidayRegion);
+          const labels = getDayLabels(d, special, effectiveRegion({ calendarStyle, holidayRegion }));
           const inMonth = fromISO(d).getMonth() === month;
           return (
             <div key={d} onClick={() => onOpenDay(d)}
@@ -68,7 +69,7 @@ export function MonthView({ anchor, today, onOpen, onOpenDay }: { anchor: ISODat
                   className={clsx("grid h-7 w-7 place-items-center rounded-full text-sm font-extrabold tabular-nums hover:bg-butter/60", d === today && "border-2 border-line bg-butter text-onpastel shadow-hard-xs")}>
                   {fromISO(d).getDate()}
                 </button>
-                {labels[0] && <span className={clsx("hidden truncate rounded-full border-2 border-line px-1.5 text-[10px] font-bold on-pastel md:inline", BG[labels[0].color])}>{labels[0].label}</span>}
+                {labels[0] && <span className={clsx("hidden truncate rounded-full border-[1.5px] px-1.5 text-[10px] font-bold md:inline", labelChip(labels[0].kind, labels[0].color))}>{labels[0].label}</span>}
               </div>
               <div className="hidden space-y-0.5 sm:block">
                 {list.slice(0, MAX).map((t) => chip(t, d))}

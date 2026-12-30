@@ -7,7 +7,8 @@ import { toastDeleted } from "@/store/ui";
 import { HOLIDAY_REGIONS, holidaysFor } from "@/lib/presets/holidays";
 import { COLOR_KEYS, type SpecialKind } from "@/lib/types";
 import { BG } from "@/lib/theme/colors";
-import { Field } from "@/components/ui/Controls";
+import { Field, Segmented } from "@/components/ui/Controls";
+import { effectiveRegion } from "@/lib/selectors";
 import { Button } from "@/components/ui/Button";
 import { Section } from "./Section";
 
@@ -19,16 +20,30 @@ export function DatesSettings() {
   const [date, setDate] = useState("");
   const [kind, setKind] = useState<SpecialKind>("birthday");
   const [recurring, setRecurring] = useState(true);
-  const preview = holidaysFor(s.settings.holidayRegion, s.settings.focusYear);
+  const indian = s.settings.calendarStyle === "indian";
+  const preview = holidaysFor(effectiveRegion(s.settings), s.settings.focusYear);
+  const publicCount = preview.filter((h) => h.kind === "public").length;
 
   return (
     <Section id="dates" title="Holidays & special dates" description="Shown on your Planner and the 2027 overview." deco={{ variant: "starburst", color: "coral" }}>
-      <Field label="Holiday region">
-        <select className="input max-w-xs" value={s.settings.holidayRegion} onChange={(e) => s.setSettings({ holidayRegion: e.target.value })}>
-          {HOLIDAY_REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-        </select>
-      </Field>
-      {preview.length > 0 && <p className="text-xs text-muted">{preview.length} holidays in {s.settings.focusYear}, e.g. {preview.slice(0, 3).map((h) => h.label).join(", ")}…</p>}
+      <div>
+        <span className="label">Calendar style</span>
+        <Segmented label="Calendar style" size="sm" value={s.settings.calendarStyle} onChange={(v) => s.setSettings({ calendarStyle: v })}
+          options={[{ value: "indian", label: "🇮🇳 Indian" }, { value: "standard", label: "Standard" }]} />
+        <span className="mt-1 block text-xs text-muted">{indian ? "Saturdays and Sundays marked as days off, plus India's gazetted holidays and major festivals (softly tinted)." : "Pick any region's holidays. Weekends aren't marked."}</span>
+      </div>
+      {!indian && (
+        <Field label="Holiday region">
+          <select className="input max-w-xs" value={s.settings.holidayRegion} onChange={(e) => s.setSettings({ holidayRegion: e.target.value })}>
+            {HOLIDAY_REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </Field>
+      )}
+      {preview.length > 0 && (
+        <p className="text-xs text-muted">
+          {indian ? `${publicCount} gazetted holidays and ${preview.length - publicCount} festivals` : `${preview.length} holidays`} in {s.settings.focusYear}, e.g. {preview.filter((h) => h.kind === "public").slice(0, 3).map((h) => h.label).join(", ")}…
+        </p>
+      )}
 
       <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
         e.preventDefault();
