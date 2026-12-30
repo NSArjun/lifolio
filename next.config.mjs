@@ -1,4 +1,7 @@
 import withPWAInit from "next-pwa";
+import { readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
 /** `CAPACITOR=1 next build` makes a static export in `out/` for the Android app. */
 const mobile = process.env.CAPACITOR === "1";
@@ -15,6 +18,7 @@ const withPWA = withPWAInit({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: { NEXT_PUBLIC_APP_VERSION: version },
   ...(mobile && { output: "export", trailingSlash: true, images: { unoptimized: true } }),
 };
 

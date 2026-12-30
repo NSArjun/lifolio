@@ -103,7 +103,10 @@ body {
 }
 
 /* ---------- Tiptap ---------- */
-.journal-prose { line-height: 32px; font-size: 1.05rem; }
+/* Typed entries read like handwriting: Kalam, sized to sit on the 32px ruled lines. */
+.journal-prose { line-height: 32px; font-size: 1.2rem; font-family: var(--font-journal), var(--font-hand), cursive; letter-spacing: 0.005em; }
+.journal-prose strong { font-weight: 700; }
+.journal-prose em { font-style: italic; }
 .journal-prose p { margin: 0; min-height: 32px; }
 .journal-prose ul, .journal-prose ol { padding-left: 1.4rem; margin: 0; }
 .journal-prose ul { list-style: disc; }
@@ -212,3 +215,53 @@ html[data-anim="off"] .sticker-peel { animation-duration: 1ms; }
 @keyframes charm-jiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.06); } 60% { transform: rotate(8deg); } }
 .charm-jiggle { animation: charm-jiggle 480ms cubic-bezier(0.22, 1, 0.36, 1); }
 html[data-anim="off"] .charm-jiggle { animation: none; }
+
+/* ---------- Vision board surfaces (real materials, so literal colours) ---------- */
+.board-cork {
+  background-color: #c79a68;
+  background-image:
+    radial-gradient(rgb(110 66 28 / 0.38) 0.9px, transparent 1.5px),
+    radial-gradient(rgb(255 238 205 / 0.35) 0.9px, transparent 1.7px),
+    radial-gradient(rgb(86 48 18 / 0.28) 1.4px, transparent 2.3px),
+    radial-gradient(ellipse at 30% 20%, rgb(255 230 190 / 0.25), transparent 60%);
+  background-size: 7px 7px, 11px 13px, 19px 17px, 100% 100%;
+  background-position: 0 0, 3px 5px, 9px 2px, 0 0;
+}
+.board-kraft {
+  background-color: #d4b386;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, rgb(255 240 210 / 0.18), transparent 40%, rgb(120 80 40 / 0.12));
+}
+.board-linen {
+  background-color: #eee6d6;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(120 100 70 / 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(120 100 70 / 0.07) 0 1px, transparent 1px 4px);
+}
+.board-grid {
+  background-color: rgb(var(--paper));
+  background-image:
+    linear-gradient(rgb(var(--sky-deep) / 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--sky-deep) / 0.28) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.board-chalk {
+  background-color: #2e3a34;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 70% 30%, rgb(255 255 255 / 0.06), transparent 55%);
+}
+.board-dotted {
+  background-color: rgb(var(--butter) / 0.25);
+  background-image: radial-gradient(rgb(var(--dot) / 0.14) 1.2px, transparent 1.3px);
+  background-size: 18px 18px;
+}
+/* Torn-paper scrap for words */
+.torn-paper {
+  clip-path: polygon(0% 6%, 4% 0%, 11% 4%, 19% 0%, 27% 5%, 36% 1%, 44% 4%, 53% 0%, 61% 5%, 70% 1%, 78% 4%, 86% 0%, 93% 5%, 100% 2%, 98% 50%, 100% 96%, 94% 100%, 86% 95%, 77% 100%, 68% 96%, 59% 100%, 50% 95%, 41% 100%, 32% 96%, 23% 100%, 14% 95%, 6% 100%, 0% 96%, 2% 50%);
+}
+
+/* Clerk sign-in card: the app's hard-shadow paper style. */
+.lifolio-clerk-card { border: 2px solid rgb(var(--line)); box-shadow: 5px 5px 0 rgb(var(--line)); border-radius: 22px; }
+.lifolio-clerk-primary { box-shadow: 2px 2px 0 rgb(var(--line)); }
