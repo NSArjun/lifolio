@@ -4,4 +4,12 @@
     <string name="title_activity_main">Lifolio</string>
     <string name="package_name">app.lifolio.tracker</string>
     <string name="custom_url_scheme">app.lifolio.tracker</string>
+    <string name="widget_habits_name">Lifolio · Habits</string>
+    <string name="widget_habits_desc">Today\'s habits and streaks</string>
+    <string name="widget_tasks_name">Lifolio · Today</string>
+    <string name="widget_tasks_desc">Today\'s plans and to-dos</string>
+    <string name="widget_stats_name">Lifolio · Progress</string>
+    <string name="widget_stats_desc">Habit completion, your week and today\'s progress</string>
+    <string name="widget_quote_name">Lifolio · Quote &amp; journal</string>
+    <string name="widget_quote_desc">Quote of the day and today\'s journal page</string>
 </resources>
