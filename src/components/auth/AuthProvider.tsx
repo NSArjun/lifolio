@@ -1,5 +1,6 @@
 "use client";
 import { ClerkProvider, useAuth, useUser } from "@clerk/react";
+import { Capacitor } from "@capacitor/core";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { authEnabled, CLERK_KEY } from "@/lib/auth";
@@ -29,11 +30,17 @@ const appearance = {
   },
 };
 
+/** Google blocks its sign-in page inside app WebViews, so the Android app offers email only. */
+const nativeAppearance = {
+  ...appearance,
+  elements: { ...appearance.elements, socialButtonsRoot: { display: "none" }, dividerRow: { display: "none" } },
+};
+
 /** Wraps the app in Clerk when a key is configured; otherwise a no-op. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   if (!authEnabled) return <>{children}</>;
   return (
-    <ClerkProvider publishableKey={CLERK_KEY} appearance={appearance} afterSignOutUrl="/">
+    <ClerkProvider publishableKey={CLERK_KEY} appearance={Capacitor.isNativePlatform() ? nativeAppearance : appearance} afterSignOutUrl="/">
       <AuthGate>{children}</AuthGate>
     </ClerkProvider>
   );
