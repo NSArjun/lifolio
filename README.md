@@ -1,150 +1,193 @@
+<div align="center">
+
+<img src="public/icons/icon-192.png" width="96" alt="Lifolio logo" />
+
 # Lifolio
 
-**Becoming a better version of yourself.**
+**Lock in. Become your best self in 2027.**
 
-Lifolio is a 2027 life tracker: a daily dashboard, a planner, habits, trackers for anything, a journal you can scrapbook, goals with a vision board, and the whole year as pixels. It's a Next.js web app you can install as a PWA. Everything lives on your device.
+A planner, habit tracker, journal and year-in-review in one calm, playful app, on the web and on Android.
 
-![Home](docs/screenshots/home.png)
+[**Open the web app**](#live-app) · [**Download the Android APK**](https://github.com/nsarjun/lifolio/releases/latest) · [Report a bug](https://github.com/nsarjun/lifolio/issues)
+
+![Lifolio home](docs/screenshots/home.png)
+
+</div>
 
 ---
 
-## Setup
+## What is Lifolio?
+
+Lifolio is a life tracker built around the 2027 calendar year. Each morning it shows you today: your plans, habits, mood, a quote and how far through the year you are. Over the year it builds a picture of how you're growing: streaks, insights, a year of coloured pixels, and charms you earn along the way.
+
+It's local-first: everything you log lives on your device. Signing in (with Clerk) keeps the app personal to you, but there is no server copy of your journal.
+
+## Features
+
+| | |
+| --- | --- |
+| **Today**: a living hero (the sky changes with the time of day, a path climbs the hill as you finish things), rotating quotes, stat chips and a dashboard of cards you can drag, resize and hide. | ![Home, dark](docs/screenshots/home-dark.png) |
+| **Planner**: Day, Week and Month views. Drag plans between days, keep an Inbox, run a weekly reset, print to PDF. | ![Planner](docs/screenshots/planner.png) |
+| **Habits**: gentle streaks (a missed day never wipes your total), simple habit cards, and insights: best day of the week, consistency trends and your strongest habits. | ![Habits](docs/screenshots/habits.png) |
+| **Journal**: a paper page per day, including past dates, with prompts, mood and energy, and a scrapbook layer: washi tape, polaroids, stickers and doodles. | ![Journal](docs/screenshots/journal.png) |
+| **2027 calendar**: twelve mini-months with India's gazetted holidays and major festivals (switchable in Settings), birthdays and goal steps. | ![2027](docs/screenshots/year.png) |
+| **Year in Pixels**: colour the whole year by mood, energy, habits, tasks or any tracker. | ![Pixels](docs/screenshots/pixels.png) |
+| **Charm Box**: 12 enamel charms to earn, four easy, four hard and four hidden Easter eggs. | ![Charms](docs/screenshots/charms.png) |
+| **Goals & Vision**: goals with a why, steps pinned to months, and a vision board. | ![Goals](docs/screenshots/goals.png) |
+| **Trackers**: track anything: yes/no, counts, numbers, scales, durations, times, tags or text. | ![Trackers](docs/screenshots/trackers.png) |
+| **Onboarding and tour**: a short welcome that sets up your name, birthday, focus areas, habits and calendar, then a six-stop tour of the app. | ![Onboarding](docs/screenshots/onboarding.png) |
+| **Sign in**: email or Google sign-in with Clerk (email only inside the Android app). | ![Sign in](docs/screenshots/signin.png) |
+
+Also included:
+
+- A 30-day **recycle bin** for anything you delete.
+- **Quick Add** (`⌘K` / `Ctrl+K`, or the **+** button) understands plain language: `gym tomorrow 7am`, `call Jo fri at 6:30pm for 20m`.
+- A **Feedback & bugs** box in Settings for feedback, bug reports and ideas.
+- Light and dark themes, four palettes, adjustable text size and animation level.
+
+### On your phone
+
+<p>
+<img src="docs/screenshots/home-mobile.png" width="200" alt="Home on mobile" />
+<img src="docs/screenshots/habits-mobile.png" width="200" alt="Habits on mobile" />
+<img src="docs/screenshots/planner-mobile.png" width="200" alt="Planner on mobile" />
+<img src="docs/screenshots/journal-mobile.png" width="200" alt="Journal on mobile" />
+</p>
+
+The Android app adds **four home-screen widgets**: Habits (today's ticks and streaks), Today (your next plans), Progress (day and year rings) and Quote & journal. Tapping a widget opens that part of the app.
+
+---
+
+## Using Lifolio
+
+1. **Sign up** with your email (or Google on the web).
+2. Go through the **welcome**: your name and birthday, what you want to focus on, a few starter habits and trackers, and the holiday calendar you want.
+3. Take the **tour**, or skip it. You can replay it from Settings.
+4. Each day, open **Today**: tick off habits, log your mood, add plans with **+**.
+5. Write in the **Journal** whenever you like. You can go back and fill in past days.
+6. Check **Habits** and **Year in Pixels** to see your progress, and collect **charms** as you go.
+
+Want to look around first? On the onboarding screen, choose **Load demo data**.
+
+### Install the Android app
+
+Download `lifolio-v1.0.0.apk` from the [latest release](https://github.com/nsarjun/lifolio/releases/latest), open it on your phone and allow installing from your browser if Android asks. Then long-press your home screen → **Widgets** → **Lifolio** to add widgets.
+
+### Install the web app
+
+Open the web app in Chrome, Edge or Safari and choose **Install** or **Add to Home Screen**. Pages you've visited keep working offline.
+
+## Live app
+
+**Web:** https://lifolio.vercel.app
+
+---
+
+## Running it yourself
 
 Requirements: Node 18.17+ (developed on Node 20).
 
 ```bash
+git clone https://github.com/nsarjun/lifolio.git
+cd lifolio
 npm install
-npm run dev          # http://localhost:3000
+cp .env.example .env.local   # then fill in the keys (see below)
+npm run dev                  # http://localhost:3000
 ```
+
+### Environment variables
+
+| Variable | What it's for |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Your Clerk publishable key (`pk_test_…` or `pk_live_…`). Leave it empty to run without sign-in. |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | Optional. A [Web3Forms](https://web3forms.com) access key so the feedback box sends email directly. Without it, the box opens your mail app instead. |
+
+To set up sign-in, create an application at [dashboard.clerk.com](https://dashboard.clerk.com), turn on **Email** (and **Google** if you like), and copy the publishable key into `.env.local`.
+
+### Scripts
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Dev server (the service worker is off in dev) |
-| `npm run build` / `npm start` | Production build and server (PWA enabled) |
-| `npm test` | Vitest unit tests (selectors, parser, store) |
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm test` | Vitest unit tests |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint (Next config) |
-| `npm run icons` | Regenerates favicons, PWA icons and the OG image in `public/` from the logo geometry |
-| `node scripts/screenshot.mjs <url> <dir> --demo …routes` | Page screenshots with system Chrome (used for this README) |
+| `npm run lint` | ESLint |
+| `npm run icons` | Regenerates the favicon, PWA icons and OG image from the logo geometry |
+| `npm run build:android` | Static export and `cap sync android` |
+| `npm run apk` | Debug APK in `android/app/build/outputs/apk/debug` |
 
-On first launch you'll go through a five-step onboarding: name, focus areas, habits, trackers, goals and colours. **Load demo data** fills the app with a few realistic weeks, so you can look around first.
+### Building the Android release APK
 
-### Install as an app
+Needs JDK 17 and the Android SDK.
 
-Run a production build (`npm run build && npm start`), open it in Chrome, Edge or Safari, and choose **Install** or **Add to Home Screen**. Pages you've visited keep working offline; if a page isn't cached yet you'll see a friendly offline screen.
+1. Create a keystore: `keytool -genkeypair -v -keystore lifolio-release.keystore -alias lifolio -keyalg RSA -keysize 2048 -validity 10000`
+2. Add `android/keystore.properties` (it's gitignored):
+   ```properties
+   storeFile=/absolute/path/to/lifolio-release.keystore
+   storePassword=…
+   keyAlias=lifolio
+   keyPassword=…
+   ```
+3. Build it:
+   ```bash
+   npm run build:android
+   cd android && ./gradlew assembleRelease
+   ```
+   The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
 
----
+### Deploying to Vercel
 
-## Pages
-
-| | |
-| --- | --- |
-| **Today**: a living hero (sky by time of day, a path up the hill, rotating quotes, stat chips, year progress) and a dashboard of cards you can drag, resize and hide. | ![Home, dark](docs/screenshots/home-dark.png) |
-| **Planner**: Week (seven day cards plus an Inbox, drag plans between them), Month (calendar grid, goal steps for the month) and Day (hourly schedule, to-dos, day note). Weekly reset, print to PDF. | ![Planner](docs/screenshots/planner.png) |
-| **Month view** | ![Planner month](docs/screenshots/planner-month.png) |
-| **2027**: twelve mini-months, key dates and goal steps by month. | ![2027](docs/screenshots/year.png) |
-| **Year in Pixels**: colour the year by mood, energy, habit completion or any numeric tracker. Hover for the day, click to edit it. | ![Pixels](docs/screenshots/pixels.png) |
-| **Habits**: gentle streaks (a missed day never wipes your total), weekly table, heatmaps, reminders. | ![Habits](docs/screenshots/habits.png) |
-| **Trackers**: build any tracker: yes/no, count, number, scale, duration, time, tags, text. Pick the widget, unit, target and direction. | ![Trackers](docs/screenshots/trackers.png) |
-| **Journal**: a paper page per day (lined, dotted or plain) with prompts, rich text, mood and energy, search, On this day, and a scrapbook layer: washi tape, polaroids, stickers and freehand doodles. | ![Journal](docs/screenshots/journal.png) |
-| **Goals & Vision**: goals with a why, steps you pin to a month and reorder, plus a free-form vision board. | ![Goals](docs/screenshots/goals.png) |
-| **Settings & Customize**: see below. | ![Settings](docs/screenshots/settings.png) |
-| **Onboarding** | ![Onboarding](docs/screenshots/onboarding.png) |
-| **Mobile**: bottom bar with a centre Quick Add button, and a More sheet. | ![Mobile](docs/screenshots/home-mobile.png) ![Mobile journal](docs/screenshots/journal-mobile.png) |
-
-**Quick Add** (`⌘K` / `Ctrl+K`, or the **+** button) understands plain language: `gym tomorrow 7am`, `call Jo fri at 6:30pm for 20m`, `dentist jan 14 9:15`, `plan trip someday`. From the same box you can tick off a habit, log a tracker, write a journal line, add a goal step, or jump to any page.
-
-The **Charm Box** collects keepsakes for milestones, like your first journal page or a week-long streak.
+Import the repo in Vercel (it detects Next.js), add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` under **Settings → Environment Variables**, and deploy. From the command line: `npx vercel --prod`.
 
 ---
+
+## Tech stack
+
+- **Web:** Next.js 14 (App Router), React 18, TypeScript (strict), Tailwind CSS
+- **State:** Zustand, persisted to `localStorage`; photos in IndexedDB
+- **Motion:** framer-motion, with one motion system that respects reduced-motion settings
+- **Auth:** Clerk (`@clerk/react`)
+- **Android:** Capacitor 6 wrapping the static export, with native Java home-screen widgets
+- **Other:** date-fns, dnd-kit, cmdk, Tiptap, perfect-freehand, next-pwa, lucide icons
+- **Tests:** Vitest and Testing Library
+- **Hosting:** Vercel
 
 ## Architecture
 
 ```
 src/
-  app/                 Routes (App Router). Each page.tsx is a thin wrapper around a *View component.
+  app/                 Routes (App Router). Each page.tsx wraps a *View component.
   components/
-    shell/             AppShell (hydration gate, onboarding redirect), Rail, BottomBar, MoreSheet,
-                       ThemeApplier, GlobalLayer (shortcuts, Quick Add, celebrations)
-    ui/                Design-system primitives: Pressable, Card, Button, Chip, Checkbox, HabitCircle,
-                       ProgressRing, NumberRoll, Modal (focus-trapped), Toaster, Controls, IconPicker
-    brand/  art/       Logo mark, wordmark, avatars; charm, sticker and washi-tape artwork (all SVG)
-    home/ planner/ year/ pixels/ habits/ trackers/ journal/ goals/ charms/ settings/ onboarding/
-                       Feature folders: one View per page, plus its cards, editors and widgets
-    quickadd/          Command palette (cmdk)
-    effects/           Confetti, charm watcher, overlays
+    auth/              Clerk provider, sign-in gate and sign-in screen
+    shell/             App shell, notched nav rail and bottom bar, mobile top bar, Quick Add layer
+    brand/             Logo mark, wordmark and lockups (one geometry file feeds web and Android icons)
+    home/ planner/ year/ pixels/ habits/ trackers/ journal/ goals/ charms/ settings/ onboarding/ tour/
+                       One folder per feature: a View plus its cards and editors
+    ui/                Design-system primitives (Card, Button, Modal, ProgressRing, …)
   lib/
-    types/             The whole data model (Task, Habit, Tracker, DayLog, JournalEntry, Goal, …)
-    selectors/         Pure, unit-tested derivations: streaks, day progress, pixels, recurrence, charms
-    presets/           Every piece of starter content: quotes, prompts, habit/tracker presets,
-                       scales, categories, holidays, stickers. Nothing user-facing is hard-coded elsewhere.
-    theme/             Palettes, fonts, colour-class maps
-    motion.ts          The motion system (see below)
-    parse.ts           Quick Add natural-language parser
-    images.ts          Image storage in IndexedDB (compressed on the way in)
-    sync.ts            SyncAdapter interface: the seam for a future backend
-  store/
-    index.ts           Zustand store, persisted to localStorage under `lifolio-store`
-    slices/            core, planner, habits, trackers, day, goals, content
-    migrations.ts      Versioned schema migrations, run on load
-    ui.ts              Non-persisted UI state (Quick Add, toasts, layout editing)
+    types/             The data model
+    selectors/         Pure, unit-tested logic: streaks, insights, pixels, recurrence, charms
+    presets/           Starter content: quotes, prompts, habits, holidays and festivals, stickers
+    feedback/          Feedback box delivery (Web3Forms or mailto)
+    widgets/           Snapshot and native bridge that feed the Android widgets
+  store/               Zustand store, slices, migrations, recycle bin
+android/               Capacitor project, launcher icons and the four widgets
+scripts/               Icon generation, Android assets and screenshots
 ```
 
-**Data.** All data is local. Structured data lives in one Zustand store persisted to `localStorage`, and photos go into IndexedDB so the store stays small. Every mutation stamps `updatedAt`. `lib/sync.ts` defines a `SyncAdapter` (`push`/`pull`) so a backend can be added later without touching components. Export and import JSON (and journal Markdown) from **Settings → Data**.
+**Data stays local.** Structured data lives in one Zustand store persisted to `localStorage`, and photos go into IndexedDB. `lib/sync.ts` defines a `SyncAdapter` interface so a backend can be added later. Export and import JSON from **Settings → Data**.
 
-**Schema changes.** Bump `SCHEMA_VERSION` in `store/migrations.ts` and add a step that turns version *n* into *n + 1*. Settings, profile and egg state are merged over defaults on load, so a new optional setting only needs a default in `store/defaults.ts`.
+**Deletes are recoverable.** Deleted items go to a recycle bin for 30 days and can be restored from Settings.
 
-**Deletes are undoable.** Every delete action returns a `Restore` closure, and `toastDeleted(label, restore)` shows the undo toast.
-
-**Pure logic is tested.** Selectors take plain data and return plain data, so they're tested without React (`src/lib/selectors/__tests__`, `src/store/__tests__`).
-
-**Stack.** Next.js 14 (App Router), React 18, TypeScript (strict), Tailwind CSS 3, Zustand, framer-motion, date-fns, dnd-kit, cmdk, Tiptap, perfect-freehand, idb-keyval, next-pwa, lucide icons, Vitest + Testing Library.
+**Widgets.** The app writes a small JSON snapshot of today through a Capacitor plugin (`LifolioWidgetsPlugin`), and the native widgets render it. Tapping a widget deep-links into the matching page.
 
 ---
 
-## Customization guide
+## Feedback
 
-Nearly everything is a setting, and the rest is a preset file.
+Found a bug or have an idea? Use **Settings → Feedback & bugs** in the app, or [open an issue](https://github.com/nsarjun/lifolio/issues).
 
-**In the app (Settings & Customize)**
+## License
 
-- **You**: name, birthday, avatar (presets or your own photo), week start, 12/24-hour time, re-run onboarding.
-- **Look & feel**: light / dark / system; four palettes (Pastel Pop, Matcha, Sorbet, Ink & Paper) or a custom accent colour; text size; animation level **Full · Subtle · Off** (your OS "reduce motion" setting always wins).
-- **Home**: which hero chips show, timeline hours, quote rotation speed and sources. Use **Edit layout** on the dashboard to drag, resize (S / M / L) and hide cards, with separate layouts for desktop and mobile.
-- **Mood & energy**: rename, recolour and re-emoji every mood level; set the energy range and its labels.
-- **Categories**: plan categories and goal categories, each with a colour.
-- **Quotes & prompts**: add your own quotes, favourite them, choose which sources rotate; edit intention and journal prompts.
-- **Dates**: birthdays, anniversaries and other special days; holiday region.
-- **Habits and trackers**: built and edited on their own pages, including targets, schedules, reminders, widgets and units.
-- **Data**: export, import, reset.
-
-**In code**
-
-- **Colours**: `src/app/globals.css` defines every colour as an RGB-triplet CSS variable (`--butter`, `--ink`, `--paper`…). Tailwind's palette is *replaced* by these tokens (`tailwind.config.ts`), so a hard-coded hex can't sneak in. Add a palette in `src/lib/theme/palettes.ts`. Dark mode is derived by flipping ink and paper and desaturating the pastels.
-- **Type**: Bricolage Grotesque (display), DM Sans (body), Caveat (handwriting), loaded locally in `src/lib/theme/fonts.ts`.
-- **Starter content**: `src/lib/presets/*` holds quotes, prompts, habit and tracker presets, mood scale, categories, goal templates, holidays and stickers.
-- **Dashboard cards**: register a card in `src/components/home/cards/registry.tsx` and add it to `DEFAULT_LAYOUT` in `src/store/defaults.ts`. Migrations repair stored layouts so the new card appears for existing users.
-- **Tracker widgets**: `src/components/trackers/widgets/*`, mapped per tracker type in `widgetsFor`.
-
----
-
-## Motion principles
-
-The design is pastel neo-brutalist: chunky ink outlines, hard offset shadows, flat colour. Motion follows the same rules.
-
-1. **Physical, not floaty.** Cards lift on hover and press *onto* their shadow. The shadow layer stays put and only the face moves.
-2. **Transform and opacity only.** Nothing animates layout properties, so animation never causes reflow.
-3. **Short and well-damped.** Most transitions run 150 to 350 ms on high-damping springs (`SPRING.ui`). Only deliberate delight moments, like a completed habit or a stamped checkbox, get a little overshoot.
-4. **One source of truth.** Every duration, spring, easing and distance lives in `src/lib/motion.ts` and is scaled by the animation level: **Subtle** shortens and shrinks, **Off** collapses to instant. `useAnimationLevel()` combines the setting with `prefers-reduced-motion`.
-5. **Ambient motion is optional.** Hero loops, drifting clouds and wiggles run only at Full, and the global CSS turns keyframes off for reduced motion.
-6. **Meaningful moments.** Checkboxes stamp, habit circles fill like ink soaking in, deleted tasks crumple, washi tape unrolls, stickers peel on, numbers roll, and confetti is reserved for finishing a whole day.
-7. **Never generic.** No glassmorphism, no glow, no gradient shimmer, no bouncing everything, no parallax for its own sake.
-
----
-
-## Accessibility
-
-- Every page passes axe-core with no violations, in light and dark.
-- All interactive pieces are reachable by keyboard: drag handles for planner plans, sortable steps and cards, arrow-key nudging on the vision board, focus-trapped dialogs, and a skip link.
-- Colour is never the only signal; labels, icons and patterns back it up.
-- Text size is adjustable, and motion respects both the in-app setting and the OS preference.
+[MIT](LICENSE) © 2026 NS Arjun
