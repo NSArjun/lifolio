@@ -15,10 +15,10 @@ export function MobileTopBar() {
   const name = useStore((s) => s.profile.name);
   const openQuickAdd = useUI((s) => s.openQuickAdd);
   return (
-    <header className="no-print sticky top-0 z-30 border-b-2 border-line/10 bg-cream/85 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden">
+    <header className="no-print sticky top-0 z-30 border-b border-line/10 bg-cream/90 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden">
       <div className="flex h-14 items-center gap-2 px-4">
         <button type="button" onClick={onLogoClick} aria-label="Lifolio" className="flex items-center gap-2 rounded-full">
-          <LogoLockup size={22} />
+          <LogoLockup size={21} />
         </button>
         <div className="ml-auto flex items-center gap-2">
           <button type="button" onClick={() => openQuickAdd()} aria-label="Quick add" data-tour="quickadd" className={`${btn} bg-accent text-onpastel`}><Plus size={19} strokeWidth={2.8} /></button>

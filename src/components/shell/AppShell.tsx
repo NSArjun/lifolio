@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </a>
           <Rail />
           <MobileTopBar />
-          <main id="main" className="print-full w-full px-4 pb-32 pt-5 md:pb-12 md:pl-[132px] md:pr-8 md:pt-8 2xl:pr-10">
+          <main id="main" className="print-full w-full px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-4 md:pb-12 md:pl-[132px] md:pr-8 md:pt-8 2xl:pr-10">
             {children}
           </main>
           <BottomBar />

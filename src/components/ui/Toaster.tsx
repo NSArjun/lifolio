@@ -12,7 +12,7 @@ export function Toaster() {
   const dismiss = useUI((s) => s.dismiss);
   const level = useAnimationLevel();
   return (
-    <div data-toaster aria-live="polite" className="no-print pointer-events-none fixed bottom-24 left-1/2 z-[60] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2 md:bottom-6">
+    <div data-toaster aria-live="polite" className="no-print pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-[60] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2 md:bottom-6">
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
           <motion.div

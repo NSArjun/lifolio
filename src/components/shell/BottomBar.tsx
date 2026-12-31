@@ -13,11 +13,14 @@ import { BarDefs, notchPath, useSize } from "./notch";
 
 const H = 66;
 const PAD = 30;
+/** The bar is drawn taller than it is, so its bottom corners fall off-screen. */
+const BLEED = 80;
 const BUBBLE = 52;
 
 /**
- * Mobile: a black, softly grained bottom bar. The current section rises into a
- * coloured bubble that sits in a notch; tapping another item slides both over.
+ * Mobile: a black, softly grained tab bar docked to the bottom edge, running
+ * under the system gesture area. The current section rises into a coloured
+ * bubble that sits in a notch; tapping another item slides both over.
  * "More" stands in for any page that isn't on the bar, showing that page's icon.
  */
 export function BottomBar() {
@@ -45,15 +48,15 @@ export function BottomBar() {
     const a = animate(x, target, tx(level, SPRING.soft) as ValueAnimationTransition<number>);
     return () => a.stop();
   }, [target, w, level, x]);
-  const d = useTransform(x, (v) => notchPath(w, H, v));
+  const d = useTransform(x, (v) => notchPath(w, H + BLEED, v));
   const bubbleX = useTransform(x, (v) => v - BUBBLE / 2);
   const Icon = current.icon;
 
   return (
-    <nav aria-label="Main" className="no-print fixed inset-x-3 bottom-3 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
       <div ref={wrap} className="relative" style={{ height: H }}>
         {w > 0 && (
-          <svg width={w} height={H} className="absolute inset-0 overflow-visible drop-shadow-[0_10px_18px_rgb(0_0_0/0.28)]" aria-hidden>
+          <svg width={w} height={H + BLEED} className="absolute left-0 top-0 overflow-visible drop-shadow-[0_-6px_16px_rgb(0_0_0/0.18)]" aria-hidden>
             <BarDefs id={uid} />
             <motion.path d={d} fill="rgb(var(--rail))" filter={`url(#${uid}-grain)`} />
             <motion.path d={d} fill={`url(#${uid}-sheen)`} />
