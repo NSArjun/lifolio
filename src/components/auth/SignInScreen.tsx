@@ -3,12 +3,13 @@ import { SignIn } from "@clerk/react";
 import { CalendarCheck, Flame, NotebookPen, ShieldCheck } from "lucide-react";
 import { LogoLockup } from "@/components/brand";
 import { TAGLINE } from "@/lib/brand";
+import { syncEnabled } from "@/lib/sync/config";
 
 const POINTS = [
   { icon: CalendarCheck, text: "Plan your days, weeks and the whole of 2027" },
   { icon: Flame, text: "Build habits and keep your streaks alive" },
   { icon: NotebookPen, text: "Journal, track your mood and see how you grow" },
-  { icon: ShieldCheck, text: "Your entries stay on your device" },
+  { icon: ShieldCheck, text: syncEnabled ? "Synced privately across your devices" : "Your entries stay on your device" },
 ];
 
 /** Shown when sign-in is on and nobody is signed in: the brand on the left, Clerk on the right. */

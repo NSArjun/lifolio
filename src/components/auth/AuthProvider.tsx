@@ -8,6 +8,7 @@ import { normPath } from "@/lib/nav";
 import { useStore } from "@/store";
 import { Splash } from "@/components/shell/Splash";
 import { SignInScreen } from "./SignInScreen";
+import { SyncGate } from "@/components/sync/SyncGate";
 
 /** Routes that work signed out (the offline fallback page). */
 const OPEN_ROUTES = ["/offline"];
@@ -53,10 +54,10 @@ function AuthGate({ children }: { children: ReactNode }) {
   if (!isLoaded) return <Splash />;
   if (!isSignedIn) return <SignInScreen />;
   return (
-    <>
+    <SyncGate>
       <ProfileSync />
       {children}
-    </>
+    </SyncGate>
   );
 }
 

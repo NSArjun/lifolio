@@ -11,6 +11,7 @@ import { saveImage } from "@/lib/images";
 import type { Weekday } from "@/lib/types";
 import { WEEKDAY_LONG } from "@/lib/date";
 import { Section } from "./Section";
+import { syncEnabled } from "@/lib/sync/config";
 
 export function ProfileSettings() {
   const profile = useStore((s) => s.profile);
@@ -21,7 +22,7 @@ export function ProfileSettings() {
   const [bm, bd] = (profile.birthday ?? "-").split("-");
 
   return (
-    <Section id="profile" title="You" description="The basics. Lifolio never sends any of this anywhere — it lives on this device." deco={{ variant: "blob", color: "bubblegum" }}>
+    <Section id="profile" title="You" description={syncEnabled ? "The basics. Only you can see these: they sync privately to your account." : "The basics. Lifolio never sends any of this anywhere — it lives on this device."} deco={{ variant: "blob", color: "bubblegum" }}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name"><input className="input" value={profile.name} onChange={(e) => setProfile({ name: e.target.value })} maxLength={40} /></Field>
         <Field label="Birthday (optional)">

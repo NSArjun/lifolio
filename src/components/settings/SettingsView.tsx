@@ -20,6 +20,7 @@ import { TrashSettings } from "./TrashSettings";
 import { WidgetSettings } from "./WidgetSettings";
 import { FeedbackSettings } from "./FeedbackSettings";
 import { AccountSettings } from "./AccountSettings";
+import { syncEnabled } from "@/lib/sync/config";
 import { authEnabled } from "@/lib/auth";
 
 const TOC = [
@@ -36,7 +37,7 @@ export function SettingsView() {
       <PageHeader title="Settings & Customize" subtitle="Nothing about your life is hard-coded. Make every corner of Lifolio yours.">
         <Button size="sm" variant="sky" icon={<Compass size={15} />} onClick={tour}>Replay the app tour</Button>
       </PageHeader>
-      <nav aria-label="Settings sections" className="no-scrollbar sticky top-[calc(3.5rem+2px+env(safe-area-inset-top))] z-10 -mx-4 bg-cream/85 backdrop-blur-md md:top-0 md:bg-transparent md:backdrop-blur-none mb-6 flex gap-2 overflow-x-auto px-4 py-2 md:static md:mx-0 md:px-0">
+      <nav aria-label="Settings sections" className="no-scrollbar sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-10 -mx-4 bg-cream/85 backdrop-blur-md md:top-0 md:bg-transparent md:backdrop-blur-none mb-6 flex gap-2 overflow-x-auto px-4 py-2 md:static md:mx-0 md:px-0">
         {TOC.map(([id, label]) => <a key={id} href={`#${id}`} className="pill shrink-0 bg-paper shadow-hard-xs hover:-translate-y-px">{label}</a>)}
         <Link href="/habits" className="pill shrink-0 bg-sage on-pastel shadow-hard-xs">Habits →</Link>
         <Link href="/trackers" className="pill shrink-0 bg-mint on-pastel shadow-hard-xs">Trackers →</Link>
@@ -59,7 +60,7 @@ export function SettingsView() {
       <footer className="mt-12 flex flex-col items-center gap-2 pb-6 text-center">
         <LogoLockup size={24} />
         <p className="text-hand text-2xl">{TAGLINE}</p>
-        <p className="text-xs text-muted">Made with ink, paper and patience. Your data stays on this device.</p>
+        <p className="text-xs text-muted">Made with ink, paper and patience. {syncEnabled ? "Your data syncs privately to your account." : "Your data stays on this device."}</p>
       </footer>
     </>
   );
