@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icons/icon-192.png" width="96" alt="Lifolio logo" />
+<img src="public/brand/lifolio-icon.png" width="96" alt="Lifolio logo" />
 
 # Lifolio
 
@@ -20,7 +20,7 @@ A planner, habit tracker, journal and year-in-review in one calm, playful app, o
 
 Lifolio is a life tracker built around the 2027 calendar year. Each morning it shows you today: your plans, habits, mood, a quote and how far through the year you are. Over the year it builds a picture of how you're growing: streaks, insights, a year of coloured pixels, and charms you earn along the way.
 
-It's local-first: everything you log lives on your device. Signing in (with Clerk) keeps the app personal to you, but there is no server copy of your journal.
+It's local-first: everything you log is saved on your device first, so the app is instant and works offline. When you sign in, your data also syncs privately to your account, so your laptop, phone and the Android app all show the same days, habits and journal.
 
 ## Features
 
@@ -54,7 +54,7 @@ Also included:
 <img src="docs/screenshots/journal-mobile.png" width="200" alt="Journal on mobile" />
 </p>
 
-The Android app adds **four home-screen widgets**: Habits (today's ticks and streaks), Today (your next plans), Progress (day and year rings) and Quote & journal. Tapping a widget opens that part of the app.
+On phones the tab bar sits flush at the bottom edge, and on Android the status and gesture bars take on the app's colours. The Android app adds **four home-screen widgets**: Habits (today's ticks and streaks), Today (your next plans), Progress (day and year rings) and Quote & journal. Tapping a widget opens that part of the app.
 
 ---
 
@@ -71,7 +71,7 @@ Want to look around first? On the onboarding screen, choose **Load demo data**.
 
 ### Install the Android app
 
-Download `lifolio-v1.0.0.apk` from the [latest release](https://github.com/nsarjun/lifolio/releases/latest), open it on your phone and allow installing from your browser if Android asks. Then long-press your home screen → **Widgets** → **Lifolio** to add widgets.
+Download `lifolio-v1.1.0.apk` from the [latest release](https://github.com/nsarjun/lifolio/releases/latest), open it on your phone and allow installing from your browser if Android asks. Then long-press your home screen → **Widgets** → **Lifolio** to add widgets.
 
 ### Install the web app
 
@@ -100,9 +100,19 @@ npm run dev                  # http://localhost:3000
 | Variable | What it's for |
 | --- | --- |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Your Clerk publishable key (`pk_test_…` or `pk_live_…`). Leave it empty to run without sign-in. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL. With the key below, turns on sync across devices. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable key (`sb_publishable_…`). Public by design; the database's access rules keep each account's data private. |
 | `NEXT_PUBLIC_WEB3FORMS_KEY` | Optional. A [Web3Forms](https://web3forms.com) access key so the feedback box sends email directly. Without it, the box opens your mail app instead. |
 
 To set up sign-in, create an application at [dashboard.clerk.com](https://dashboard.clerk.com), turn on **Email** (and **Google** if you like), and copy the publishable key into `.env.local`.
+
+To set up sync:
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In Clerk, open **Integrations → Supabase** and activate it. Copy the Clerk domain it shows.
+3. In Supabase, go to **Authentication → Sign In / Providers → Third-Party Auth**, add **Clerk** and paste that domain.
+4. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor.
+5. Copy the project URL and publishable key (**Project Settings → API Keys**) into `.env.local`.
 
 ### Scripts
 
@@ -113,7 +123,7 @@ To set up sign-in, create an application at [dashboard.clerk.com](https://dashbo
 | `npm test` | Vitest unit tests |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
-| `npm run icons` | Regenerates the favicon, PWA icons and OG image from the logo geometry |
+| `npm run icons` | Regenerates the favicon, PWA icons and OG image from `public/brand/lifolio-icon.png` |
 | `npm run build:android` | Static export and `cap sync android` |
 | `npm run apk` | Debug APK in `android/app/build/outputs/apk/debug` |
 
@@ -148,6 +158,7 @@ Import the repo in Vercel (it detects Next.js), add `NEXT_PUBLIC_CLERK_PUBLISHAB
 - **State:** Zustand, persisted to `localStorage`; photos in IndexedDB
 - **Motion:** framer-motion, with one motion system that respects reduced-motion settings
 - **Auth:** Clerk (`@clerk/react`)
+- **Sync:** Supabase (Postgres with row-level security, Realtime and Storage), signed in with Clerk tokens
 - **Android:** Capacitor 6 wrapping the static export, with native Java home-screen widgets
 - **Other:** date-fns, dnd-kit, cmdk, Tiptap, perfect-freehand, next-pwa, lucide icons
 - **Tests:** Vitest and Testing Library
@@ -160,8 +171,8 @@ src/
   app/                 Routes (App Router). Each page.tsx wraps a *View component.
   components/
     auth/              Clerk provider, sign-in gate and sign-in screen
-    shell/             App shell, notched nav rail and bottom bar, mobile top bar, Quick Add layer
-    brand/             Logo mark, wordmark and lockups (one geometry file feeds web and Android icons)
+    shell/             App shell, notched nav rail, docked mobile tab bar, mobile top bar, Quick Add layer
+    brand/             App icon, wordmark and lockups (one icon image feeds the web and Android icons)
     home/ planner/ year/ pixels/ habits/ trackers/ journal/ goals/ charms/ settings/ onboarding/ tour/
                        One folder per feature: a View plus its cards and editors
     ui/                Design-system primitives (Card, Button, Modal, ProgressRing, …)
@@ -170,13 +181,20 @@ src/
     selectors/         Pure, unit-tested logic: streaks, insights, pixels, recurrence, charms
     presets/           Starter content: quotes, prompts, habits, holidays and festivals, stickers
     feedback/          Feedback box delivery (Web3Forms or mailto)
+    sync/              Cross-device sync: records, the sync engine, per-account local data
     widgets/           Snapshot and native bridge that feed the Android widgets
   store/               Zustand store, slices, migrations, recycle bin
 android/               Capacitor project, launcher icons and the four widgets
 scripts/               Icon generation, Android assets and screenshots
 ```
 
-**Data stays local.** Structured data lives in one Zustand store persisted to `localStorage`, and photos go into IndexedDB. `lib/sync.ts` defines a `SyncAdapter` interface so a backend can be added later. Export and import JSON from **Settings → Data**.
+**Local first, then synced.** Structured data lives in one Zustand store persisted to `localStorage`, and photos go into IndexedDB, so everything works offline.
+
+When you're signed in, `lib/sync` splits the store into small records: settings, each task, each journal day, each habit per day. It sends only the ones that changed, about 1.5 seconds after an edit.
+
+Other devices get a live update through Supabase Realtime and fetch the new records. If the same record changed on two devices, the newest edit wins. Edits made offline wait in a queue and go out when you're back online. Photos sync through Supabase Storage.
+
+Each account's records are protected by row-level security on the Clerk user id. Export and import JSON from **Settings → Data**.
 
 **Deletes are recoverable.** Deleted items go to a recycle bin for 30 days and can be restored from Settings.
 
