@@ -85,7 +85,7 @@ export function Rail() {
         </motion.span>
       )}
       <button type="button" onClick={onLogoClick} aria-label="Lifolio" className="relative mb-3 rounded-full p-1 focus-visible:outline-cream">
-        <LogoMark size={44} theme="dark" />
+        <LogoMark size={44} />
       </button>
       <div onScroll={measure} className="no-scrollbar relative flex flex-1 flex-col items-center justify-between gap-2 overflow-y-auto py-1">
         <div className="flex flex-col items-center gap-1.5">

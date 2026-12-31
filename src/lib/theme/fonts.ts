@@ -38,3 +38,10 @@ export const journal = localFont({
   variable: "--font-journal",
   display: "swap",
 });
+
+/** The "lifolio" wordmark: a rounded geometric sans in the spirit of Instagram Sans. */
+export const wordmark = localFont({
+  src: [{ path: "../../../node_modules/@fontsource/quicksand/files/quicksand-latin-600-normal.woff2", weight: "600" }],
+  variable: "--font-wordmark",
+  display: "block",
+});

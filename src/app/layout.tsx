@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { body, display, hand, journal } from "@/lib/theme/fonts";
+import { body, display, hand, journal, wordmark } from "@/lib/theme/fonts";
 import { AppShell } from "@/components/shell/AppShell";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { themeBootScript } from "@/components/shell/ThemeApplier";
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable} ${journal.variable}`} suppressHydrationWarning data-anim="full">
+    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable} ${journal.variable} ${wordmark.variable}`} suppressHydrationWarning data-anim="full">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

@@ -33,6 +33,7 @@ const config: Config = {
       sans: ["var(--font-body)", "system-ui", "sans-serif"],
       hand: ["var(--font-hand)", "cursive"],
       journal: ["var(--font-journal)", "var(--font-hand)", "cursive"],
+      wordmark: ["var(--font-wordmark)", "cursive"],
     },
     extend: {
       borderRadius: { card: "22px", rail: "28px" },
